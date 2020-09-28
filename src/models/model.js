@@ -10,7 +10,7 @@ class Model {
     let query = `SELECT ${columns} FROM ${this.table}`;
     if (clause) query += ` ${clause}`;
     const stmt = db.prepare(query);
-    stmt.raw(true);
+    // stmt.raw(true);
     return stmt.all();
   }
 }
