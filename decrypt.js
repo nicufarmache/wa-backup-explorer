@@ -4,9 +4,11 @@ const crypto = require('crypto');
 const createLazyDecipheriv = require('@transcend-io/lazydecipheriv');
 const inflate = require('zlib').createInflate();
 
-const keyfile = path.join(__dirname, 'key');
-const c12file = path.join(__dirname, 'msgstore.db.crypt12');
-const sqlfile = path.join(__dirname, 'msgstore.db');
+
+const filesDir = path.join(__dirname, 'Files');
+const keyfile = path.join(filesDir, 'key');
+const c12file = path.join(filesDir, 'msgstore.db.crypt12');
+const sqlfile = path.join(filesDir, 'msgstore.db');
 
 
 const keyData = fs.readFileSync(keyfile); 
