@@ -1,0 +1,22 @@
+{
+  "name": "wabackupexplorer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/nicufrm/wabackupexplorer.git"
+  },
+  "author": "Nicolae Farmache",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/nicufrm/wabackupexplorer/issues"
+  },
+  "homepage": "https://gitlab.com/nicufrm/wabackupexplorer#readme",
+  "dependencies": {
+    "@transcend-io/lazydecipheriv": "git+https://github.com/transcend-io/lazydecipheriv.git"
+  }
+}
