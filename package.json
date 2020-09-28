@@ -30,6 +30,7 @@
     "@babel/register": "^7.11.5",
     "@babel/runtime": "^7.11.2",
     "@transcend-io/lazydecipheriv": "git+https://github.com/transcend-io/lazydecipheriv.git",
+    "better-sqlite3": "^7.1.1",
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
     "dotenv": "^8.2.0",
