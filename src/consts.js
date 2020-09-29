@@ -13,3 +13,10 @@ export const MEDIA_WA_TYPE = {
   LIVE_LOCATION: 16,
   STICKER: 20,
 };
+
+export const MESSAGE_STATUS = {
+  READ: 0,
+  SERVER: 4,
+  DEVICE: 5,
+  CONTROL: 6,
+};

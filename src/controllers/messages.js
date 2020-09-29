@@ -8,7 +8,9 @@ export const messagesPage = (req, res) => {
     _id,
     key_remote_jid,
     key_from_me,
-    data, timestamp,
+    status
+    data,
+    timestamp,
     media_url,
     media_mime_type,
     messages.media_name,
