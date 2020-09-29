@@ -1,6 +1,6 @@
+/* eslint-disable no-console */
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const createLazyDecipheriv = require('@transcend-io/lazydecipheriv');
 const inflate = require('zlib').createInflate();
 
@@ -32,7 +32,7 @@ if (t1.equals(t2)) {
 
   const algorithm = 'aes-256-gcm';
   const decipher = createLazyDecipheriv(algorithm, key, iv);
-  //decipher.setAuthTag(tag)
+  // decipher.setAuthTag(tag)
   const input = fs.createReadStream(c12file, {
     start: 67,
     end: c12SizeInBytes - 21,
@@ -42,5 +42,5 @@ if (t1.equals(t2)) {
 
   output.on('finish', () => console.log('Done!'));
 } else {
-  console.log("Key doesn't match the encrypted database");
+  console.log('Key doesn\'t match the encrypted database');
 }
