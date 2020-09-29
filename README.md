@@ -1,7 +1,9 @@
 # WABackupExplorer
 
 `git clone https://gitlab.com/nicufrm/wabackupexplorer.git`
+
 `cd wabackupexplorer`
+
 `npm install`
 
 copy `key`, `msgstore.db.crypt12`, and the `WhatsApp` folder to Files/
