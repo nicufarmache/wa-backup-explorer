@@ -1,4 +1,4 @@
 node_modules
 .DS_Store
-Files
+Files/
 frontend/public/build/
