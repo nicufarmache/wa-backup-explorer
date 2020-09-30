@@ -11,6 +11,7 @@ To install:
     * `/data/data/com.whatsapp/files/key` from the phone (root required)
     * `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
 
+
 1. Run `node decrypt.js`
 
 1. Run `npm run startdev` and in a different console run `npm run fedev`
