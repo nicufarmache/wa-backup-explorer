@@ -13,9 +13,20 @@
       chatList = response.data.chats.map(dbLine => {
         const isChat = dbLine.creation !== null;
         const date = new Date(dbLine.sort_timestamp);
+        let name = '+' + dbLine.key_remote_jid.split('@')[0];
+
+        if (isChat) {
+          name = dbLine.subject;
+        } else {
+          if (dbLine.contact) {
+            name = dbLine.contact.name
+          }
+        }
+
         return {
           remoteJid: dbLine.key_remote_jid,
-          name: isChat ? dbLine.subject : ('+' + dbLine.key_remote_jid.split('@')[0]),
+          isChat,
+          name,
           lastMessage: date.toLocaleString(),
           disabled: false
         }
