@@ -7,10 +7,9 @@ To install:
 1. Run `npm install` to install node modules
 
 1. Copy all these to  to `Files/` :
-    * `WhatsApp` folder fropm the phone's storage
-    * `/data/data/com.whatsapp/files/key` from the phone (root required)
-    * `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
-
+-  `WhatsApp` folder fropm the phone's storage
+-  `/data/data/com.whatsapp/files/key` from the phone (root required)
+-  `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
 
 1. Run `node decrypt.js`
 
