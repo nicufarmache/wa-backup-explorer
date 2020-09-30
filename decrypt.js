@@ -6,7 +6,7 @@ const inflate = require('zlib').createInflate();
 
 const filesDir = path.join(__dirname, 'Files');
 const keyfile = path.join(filesDir, 'key');
-const c12file = path.join(filesDir, 'msgstore.db.crypt12');
+const c12file = path.join(filesDir, 'WhatsApp/Databases/msgstore.db.crypt12');
 const sqlfile = path.join(filesDir, 'msgstore.db');
 
 const keyData = fs.readFileSync(keyfile);
