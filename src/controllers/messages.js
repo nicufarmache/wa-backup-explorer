@@ -1,4 +1,5 @@
 import Model from '../models/model';
+import { contacts } from '../models/contacts';
 
 const messagesModel = new Model('messages LEFT JOIN message_media on messages._id = message_media.message_row_id');
 
@@ -31,6 +32,23 @@ export const messagesPage = (req, res) => {
     ORDER BY "_id" DESC
     LIMIT ${req.params.start}, ${req.params.count}
   `);
-  res.status(200).json({ messages: data });
+
+  contacts.onReady(() => {
+    const dataWithContacts = data.map(line => {
+      const newLine = line;
+      if (line.remote_resource) {
+        const id = contacts.match(line.remote_resource.split('@')[0]);
+        if (id) {
+          newLine.contact = {
+            id,
+            name: contacts.list[id].name,
+          };
+        }
+      }
+      return newLine;
+    });
+    res.status(200).json({ messages: dataWithContacts });
+  });
+
   // thumb_image is JPEG with extra header pic starts at 0x1B
 };

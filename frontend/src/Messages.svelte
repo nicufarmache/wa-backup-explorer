@@ -15,7 +15,13 @@
       axios.get(`/v1/messages/${selectedChat.remoteJid}/0/100`)
         .then(function (response) {
           messageList = response.data.messages.map(dbLine => {
-            return dbLine;
+            const newLine = dbLine;
+            newLine.date = new Date(dbLine.timestamp).toLocaleString();
+            newLine.name = dbLine.remote_resource && '+' + dbLine.remote_resource.split('@')[0];
+            if (dbLine.contact) {
+              newLine.name = dbLine.contact.name
+            }
+            return newLine;
           })
         })
         .catch(function (error) {
@@ -43,7 +49,7 @@
           <Item>
             <Text>
               <PrimaryText>{item.data}</PrimaryText>
-              <SecondaryText>{item.timestamp} {itemIndex}</SecondaryText>
+              <SecondaryText>{item.name} {item.date}</SecondaryText>
             </Text>
           </Item>
         {/each}
