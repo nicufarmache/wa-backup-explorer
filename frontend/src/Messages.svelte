@@ -4,6 +4,8 @@
   import List, {Item, Graphic, Meta, Text, PrimaryText, SecondaryText} from '@smui/list';
   import axios from 'axios';
 
+  import Message from './Message.svelte';
+
   export let selectedChat;
 
   let messageList = [];
@@ -46,12 +48,7 @@
     <div class="messages__list">
       <List twoLine singleSelection>
         {#each messageList as item, itemIndex}
-          <Item>
-            <Text>
-              <PrimaryText>{item.data}</PrimaryText>
-              <SecondaryText>{item.name} {item.date}</SecondaryText>
-            </Text>
-          </Item>
+          <Message messageData={item}></Message>
         {/each}
       </List>
     </div>
