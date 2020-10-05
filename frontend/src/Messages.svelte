@@ -11,22 +11,29 @@
   let messageList = [];
   let chatName = '';
 
+  const processMessages = (list) => {
+    let lastRemoteResource = null;
+    return list.map(dbLine => {
+      const newLine = dbLine;
+      newLine.date = new Date(dbLine.timestamp).toLocaleString();
+      newLine.name = dbLine.remote_resource && '+' + dbLine.remote_resource.split('@')[0];
+      if (dbLine.contact) {
+        newLine.name = dbLine.contact.name
+      }
+      newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
+      newLine.isSent = dbLine.key_from_me === 1;
+      newLine.isFirstFromUser = (lastRemoteResource !== dbLine.remote_resource);
+      lastRemoteResource = dbLine.remote_resource;
+      return newLine;
+    })
+  }
+
   $: {
     if(selectedChat){
       chatName = selectedChat.name;
       axios.get(`/v1/messages/${selectedChat.remoteJid}/0/100`)
         .then(function (response) {
-          messageList = response.data.messages.map(dbLine => {
-            const newLine = dbLine;
-            newLine.date = new Date(dbLine.timestamp).toLocaleString();
-            newLine.name = dbLine.remote_resource && '+' + dbLine.remote_resource.split('@')[0];
-            if (dbLine.contact) {
-              newLine.name = dbLine.contact.name
-            }
-            newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
-            newLine.isSent = dbLine.key_from_me === 1;
-            return newLine;
-          })
+          messageList = processMessages(response.data.messages);
         })
         .catch(function (error) {
           console.log(error);

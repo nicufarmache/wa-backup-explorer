@@ -38,6 +38,7 @@
     "csv-parse": "^4.12.0",
     "debug": "~2.6.9",
     "dotenv": "^8.2.0",
+    "emoji-regex": "^9.0.0",
     "eslint": "^7.10.0",
     "eslint-config-airbnb-base": "^14.2.0",
     "eslint-plugin-import": "^2.22.1",
