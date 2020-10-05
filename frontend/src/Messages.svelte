@@ -11,6 +11,8 @@
   let messageList = [];
   let chatName = '';
 
+  const generateColor = (colorIndex) => (colorIndex===null) ? '#777777' : `hsl(${colorIndex * 105 % 360}, 50%, 50%)`;
+
   const processMessages = (list) => {
     let lastRemoteResource = null;
     return list.map(dbLine => {
@@ -21,6 +23,7 @@
         newLine.name = dbLine.contact.name
       }
       newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
+      newLine.color = generateColor(newLine.memberIndex);
       newLine.isSent = dbLine.key_from_me === 1;
       newLine.isFirstFromUser = (lastRemoteResource !== dbLine.remote_resource);
       lastRemoteResource = dbLine.remote_resource;

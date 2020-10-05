@@ -9,7 +9,7 @@
 <li class="message {messageData.isSent ? 'message--sent' : ''} {messageData.isFirstFromUser ? 'message--first' : ''}" id="{messageData._id}">
   <div class="message__bubble">
     {#if isChat && !messageData.isSent && messageData.isFirstFromUser}
-    <Name color={messageData.memberIndex}>{messageData.name}</Name>
+    <Name color={messageData.color}>{messageData.name}</Name>
     {/if}
     <Text messageData={messageData} />
   </div>
