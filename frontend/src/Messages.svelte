@@ -23,6 +23,8 @@
             if (dbLine.contact) {
               newLine.name = dbLine.contact.name
             }
+            newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
+            newLine.isSent = dbLine.key_from_me === 1;
             return newLine;
           })
         })
@@ -48,7 +50,7 @@
     <div class="messages__list">
       <List twoLine singleSelection>
         {#each messageList as item, itemIndex}
-          <Message messageData={item}></Message>
+          <Message isChat={selectedChat.isChat} messageData={item}></Message>
         {/each}
       </List>
     </div>
