@@ -2,13 +2,15 @@
   import Text from './Text.svelte';
   import Name from './Name.svelte';
   import Image from './Image.svelte';
+  import Audio from './Audio.svelte';
+  import Video from './Video.svelte';
 
   export let messageData;
   export let isChat;
 </script>
 
 <li class="message {messageData.isSent ? 'message--sent' : ''}" id="{messageData._id}">
-  {#if messageData.media_wa_type <= 1}
+  {#if messageData.media_wa_type <= 3}
   <div class="message__bubble {messageData.isFirstFromUser ? 'message__bubble--first' : ''}">
     {#if isChat && !messageData.isSent && messageData.isFirstFromUser}
       <Name color={messageData.color}>{messageData.name}</Name>
@@ -18,6 +20,12 @@
     {/if}
     {#if messageData.media_wa_type == 1}
       <Image messageData={messageData} />
+    {/if}
+    {#if messageData.media_wa_type == 2}
+      <Audio messageData={messageData} />
+    {/if}
+    {#if messageData.media_wa_type == 3}
+      <Video messageData={messageData} />
     {/if}
   </div>
   {/if}
