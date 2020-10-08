@@ -12,5 +12,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use('/v1', indexRouter);
 app.use('/fe', express.static(path.join(__dirname, '../frontend/public')));
+app.use('/files', express.static(path.join(__dirname, '../Files')));
 
 export default app;
