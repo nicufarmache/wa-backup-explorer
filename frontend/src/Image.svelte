@@ -49,10 +49,15 @@
     position: absolute;
     bottom: 0;
     right: 0;
+    left: 0;
     font-size: 0.7rem;
-    opacity: 0.5;
+    opacity: 1;
     line-height: 1;
-    margin-bottom: 0.4rem;
-    margin-right: 0.4rem;
+    margin: 4px;
+    padding: 10px 4px 4px 4px;
+    color: #ffffff;
+    background: linear-gradient(rgba(0%,0%,0%,0), rgba(0%,0%,0%,0.2));
+    text-align: right;
+    border-radius: 0 0 4px 4px;
   }
 </style>
