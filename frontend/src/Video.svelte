@@ -19,9 +19,12 @@
     word-break: break-word;
   }
   .video__video {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+    height: 400px;
     display: block;
     border-radius: 4px;
+    background: #000;
   }
   .video__caption {
     padding: 0 6px;

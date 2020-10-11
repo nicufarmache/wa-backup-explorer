@@ -6,8 +6,11 @@
   <a href="/files/WhatsApp/{messageData.file_path}" target="_blank">
     <img class="image__image" src="/files/WhatsApp/{messageData.file_path}" alt="{messageData.media_caption}">
   </a>
+  {#if messageData.media_caption == null}
+    <span class="image__time">{messageData.time}</span>
+  {/if}
   {#if messageData.media_caption !== null}
-    <div class="image__caption">{messageData.media_caption}</div>
+    <div class="image__caption">{messageData.media_caption} <span class="image__captiontime">{messageData.time}</span></div>
   {/if}
 </div>
 
@@ -16,16 +19,40 @@
     padding: 4px 4px;
     font-size: 0.9em;
     word-break: break-word;
+    position: relative;
   }
+
   .image__image {
     width: 100%;
-    max-height: 400px;
+    height: 400px;
     display: block;
     border-radius: 4px;
     object-fit: cover;
   }
+
   .image__caption {
     padding: 0 6px;
     margin-top: 4px;
+  }
+
+  .image__captiontime {
+    font-size: 0.7rem;
+    float: right;
+    margin-left: 30px;
+    opacity: 0.5;
+    line-height: 1;
+    margin-top: 0.7rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .image__time {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    font-size: 0.7rem;
+    opacity: 0.5;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+    margin-right: 0.4rem;
   }
 </style>
