@@ -4,10 +4,9 @@ const path = require('path');
 const createLazyDecipheriv = require('@transcend-io/lazydecipheriv');
 const inflate = require('zlib').createInflate();
 
-const filesDir = path.join(__dirname, 'Files');
-const keyfile = path.join(filesDir, 'key');
-const c12file = path.join(filesDir, 'WhatsApp/Databases/msgstore.db.crypt12');
-const sqlfile = path.join(filesDir, 'msgstore.db');
+const keyfile = path.join(__dirname, 'Key/key');
+const c12file = path.join(__dirname, 'Files/WhatsApp/Databases/msgstore.db.crypt12');
+const sqlfile = path.join(__dirname, 'Files/msgstore.db');
 
 const keyData = fs.readFileSync(keyfile);
 
@@ -43,4 +42,6 @@ if (t1.equals(t2)) {
   output.on('finish', () => console.log('Done!'));
 } else {
   console.log('Key doesn\'t match the encrypted database');
+  console.log(t1);
+  console.log(t2);
 }
