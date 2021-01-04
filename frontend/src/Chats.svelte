@@ -61,7 +61,11 @@
       <List twoLine avatarList singleSelection>
         {#each chatList as item, itemIndex}
           <Item on:SMUI:action={() => onSelect(itemIndex)} disabled={item.disabled} selected={itemIndex === 0}>
-            <Graphic style="background-image: url(https://via.placeholder.com/40x40.png?text={item.name.split(' ').map(val => val.substring(0, 1)).join('')});" />
+            <Graphic style="fill: hsl({itemIndex*97%360}, 60%, 70%);">
+              <svg width="100%" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="50"/>
+              </svg>
+            </Graphic>
             <Text>
               <PrimaryText>{item.name}</PrimaryText>
               <SecondaryText>{item.lastMessage} {itemIndex}</SecondaryText>
