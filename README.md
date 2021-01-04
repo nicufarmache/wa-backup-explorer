@@ -18,6 +18,7 @@
 
 1. Install noxplayer (https://www.bignox.com/)
 1. Run and enable root in settings
+1. Log in with Google account
 1. Install Whatsapp
 1. Restore backup
 1. Open Amaze file manager
