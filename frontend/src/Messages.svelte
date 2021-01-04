@@ -36,11 +36,16 @@
       }
       newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
       newLine.color = generateColor(newLine.memberIndex);
-      newLine.isSent = dbLine.key_from_me === 1;
-      newLine.isFirstFromUser = (lastRemoteResource !== dbLine.remote_resource);
-      lastRemoteResource = dbLine.remote_resource;
+      newLine.isStatus = (dbLine.key_from_me === 1) && (dbLine.status === 6);
+      newLine.isSent = (dbLine.key_from_me === 1) && (dbLine.status !== 6);
+
+      //calculate firts
       newLine.isFirstOnDay = (lastDate !== newLine.date);
       lastDate = newLine.date;
+      if(!newLine.isStatus) {
+        newLine.isFirstFromUser = (lastRemoteResource !== dbLine.remote_resource);
+        lastRemoteResource = dbLine.remote_resource;
+      }
       return newLine;
     })
   }

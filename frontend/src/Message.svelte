@@ -5,13 +5,14 @@
   import Audio from './Audio.svelte';
   import Video from './Video.svelte';
   import Gif from './Gif.svelte';
+  import Status from './Status.svelte';
 
   export let messageData;
   export let isChat;
 </script>
 
-<li class="message {messageData.isSent ? 'message--sent' : ''}" id="{messageData._id}">
-  {#if ['0','1','2','3','13'].includes(messageData.media_wa_type)}
+<li class="message {messageData.isSent ? 'message--sent' : ''} {messageData.isStatus ? 'message--status' : ''}" id="{messageData._id}">
+  {#if ['0','1','2','3','13'].includes(messageData.media_wa_type) && !messageData.isStatus}
   <div class="message__bubble {messageData.isFirstFromUser ? 'message__bubble--first' : ''}">
     {#if isChat && !messageData.isSent && messageData.isFirstFromUser}
       <Name color={messageData.color}>{messageData.name}</Name>
@@ -33,6 +34,11 @@
     {/if}
   </div>
   {/if}
+  {#if messageData.isStatus}
+    <div class="message__bubble">
+      <Status messageData={messageData} />
+    </div>
+  {/if}
 </li>
 
 <style>
@@ -47,6 +53,10 @@
 
   .message--sent {
     justify-content: flex-end;
+  }
+
+  .message--status {
+    justify-content: space-around;
   }
 
   .message__bubble {
