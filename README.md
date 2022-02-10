@@ -13,6 +13,7 @@
 1. Run `npm run startdev` and at the same time in a different console run `npm run fedev`
 1. Go to http://localhost:3000/fe/
 
+Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Decrypter to decrypt the the database and then copy `msgstore.db` to `Files/`
 
 ### How to extract key
 
@@ -23,9 +24,9 @@
 1. Restore backup
 1. Open Amaze file manager
 1. Go to `/data/data/com.whatsapp/files/`
-1. Copy the file named `key`
-1. Paste file in `/mnt/shared/Other`
-1. File will be available on host in `/Users/<user>/Library/Application Support/NoxAppPlayer/Nox_share/Other/` (On Mac)
+1. Copy the file named `key` (the file is created after the "Restoring messages" phase is done)
+1. Paste file in `/mnt/shared/`
+1. File will be available on host in `/Users/<user>/Library/Application Support/NoxAppPlayer/Nox_share/` (On Mac)
 1. Close noxplayer and reactivate WhatsApp on phone
 
 

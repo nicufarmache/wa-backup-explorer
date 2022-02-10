@@ -8,15 +8,17 @@ const keyfile = path.join(__dirname, 'Key/key');
 const c12file = path.join(__dirname, 'Files/WhatsApp/Databases/msgstore.db.crypt14');
 const sqlfile = path.join(__dirname, 'Files/msgstore.db');
 
-// crypt12
+// // crypt12
+// const CRYPT_SERVERSALT_OFFSET = 3;
 // const CRYPT_IV_OFFSET = 51;
 // const CRYPT_DATA_OFFSET = 67;
 // const CRYPT_FOOTER_SIZE = 20;
 
 // crypt14  (from https://github.com/andreas-mausch/whatsapp-viewer/issues/120)
-const CRYPT_IV_OFFSET = 67
-const CRYPT_DATA_OFFSET = 191
-const CRYPT_FOOTER_SIZE = 0
+const CRYPT_SERVERSALT_OFFSET = 15;
+const CRYPT_IV_OFFSET = 67;
+const CRYPT_DATA_OFFSET = 190;
+const CRYPT_FOOTER_SIZE = 0;
 
 const keyData = fs.readFileSync(keyfile);
 
@@ -32,7 +34,7 @@ fs.closeSync(c12fileDesc);
 
 const t1 = keyData.slice(30, 30 + 32);
 const key = keyData.slice(126, 126 + 32);
-const t2 = c12Data.slice(3, 3 + 32);
+const t2 = c12Data.slice(CRYPT_SERVERSALT_OFFSET, CRYPT_SERVERSALT_OFFSET + 32);
 const iv = c12Data.slice(CRYPT_IV_OFFSET, CRYPT_IV_OFFSET + 16);
 
 if (t1.equals(t2)) {
