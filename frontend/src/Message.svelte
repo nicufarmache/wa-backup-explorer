@@ -19,18 +19,16 @@
     {/if}
     {#if messageData.media_wa_type == 0}
       <Text messageData={messageData} />
-    {/if}
-    {#if messageData.media_wa_type == 1}
+    {:else if messageData.media_wa_type == 1}
       <Image messageData={messageData} />
-    {/if}
-    {#if messageData.media_wa_type == 2}
+    {:else if messageData.media_wa_type == 2}
       <Audio messageData={messageData} />
-    {/if}
-    {#if messageData.media_wa_type == 3}
+    {:else if messageData.media_wa_type == 3}
       <Video messageData={messageData} />
-    {/if}
-    {#if messageData.media_wa_type == 13}
+    {:else if messageData.media_wa_type == 13}
       <Gif messageData={messageData} />
+    {:else}
+      <div>{messageData.media_wa_type}?</div>
     {/if}
   </div>
   {/if}
@@ -60,13 +58,27 @@
   }
 
   .message__bubble {
-    background-color: rgb(0, 0, 0, 0.08);
+    background-color: #ffffff;
     border-radius: 4px;
     max-width: 50%;
     margin: 2px 0;
+    box-shadow: 0 1px 2px -1.5px #000;
+    position: relative;
   }
-
   .message__bubble--first {
     margin: 12px 0 2px;
+  }
+
+  .message__bubble--first::before {
+    content: " ";
+    position: absolute;
+    width: 0;
+    height: 0;
+    height: 0;
+    top: 0px;
+    left: -10px;
+    border-style: solid;
+    border-width: 10px 10px 10px 10px;
+    border-color: #ffffff transparent transparent transparent;
   }
 </style>

@@ -11,9 +11,9 @@
   axios.get('/v1/chats')
     .then(function (response) {
       chatList = response.data.chats.map(dbLine => {
-        const isChat = dbLine.creation !== null;
+        const isChat = dbLine.subject !== null;
         const date = new Date(dbLine.sort_timestamp);
-        let name = '+' + dbLine.key_remote_jid.split('@')[0];
+        let name = '+' + dbLine.raw_string_jid.split('@')[0];
 
         if (isChat) {
           name = dbLine.subject;
@@ -24,7 +24,7 @@
         }
 
         return {
-          remoteJid: dbLine.key_remote_jid,
+          remoteJid: dbLine.raw_string_jid,
           isChat,
           name,
           lastMessage: date.toLocaleString(),

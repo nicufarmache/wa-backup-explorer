@@ -3,16 +3,14 @@
 </script>
 
 <div class="gif">
-  <a href="/files/WhatsApp/{messageData.file_path}" target="_blank">
-    <!-- svelte-ignore a11y-media-has-caption -->
-    <video class="gif__video"
-      controls
-      loop="true"
-      width="messageData.width"
-      height="messageData.height">
-      <source src="/files/WhatsApp/{messageData.file_path}">
-    </video>
-  </a>
+  <!-- svelte-ignore a11y-media-has-caption -->
+  <video class="gif__video"
+    autoplay
+    loop="true"
+    width="messageData.width"
+    height="messageData.height">
+    <source src="/files/WhatsApp/{messageData.file_path}">
+  </video>
   {#if messageData.media_caption == null}
     <span class="gif__time">GIF {messageData.time}</span>
   {/if}

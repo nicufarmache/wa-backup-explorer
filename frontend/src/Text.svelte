@@ -19,6 +19,8 @@
     padding: 4px 10px;
     font-size: 0.9em;
     word-break: break-word;
+    white-space: pre-line;
+    line-height: 1.2;
   }
   .text--emoji {
     font-size: 4em;
