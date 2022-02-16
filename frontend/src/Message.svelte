@@ -5,14 +5,17 @@
   import Audio from './Audio.svelte';
   import Video from './Video.svelte';
   import Gif from './Gif.svelte';
+  import Deleted from './Deleted.svelte';
   import Status from './Status.svelte';
 
   export let messageData;
   export let isChat;
+
+  const isSupported = (message) => ['0','1','2','3','13','15'].includes(message.media_wa_type);
 </script>
 
 <li class="message {messageData.isSent ? 'message--sent' : ''} {messageData.isStatus ? 'message--status' : ''}" id="{messageData._id}">
-  {#if ['0','1','2','3','13'].includes(messageData.media_wa_type) && !messageData.isStatus}
+  {#if !messageData.isStatus}
   <div class="message__bubble {messageData.isFirstFromUser ? 'message__bubble--first' : ''}">
     {#if isChat && !messageData.isSent && messageData.isFirstFromUser}
       <Name color={messageData.color}>{messageData.name}</Name>
@@ -27,8 +30,10 @@
       <Video messageData={messageData} />
     {:else if messageData.media_wa_type == 13}
       <Gif messageData={messageData} />
+    {:else if messageData.media_wa_type == 15}
+      <Deleted messageData={messageData} />
     {:else}
-      <div>{messageData.media_wa_type}?</div>
+      <div>UNKNOWN TYPE: {messageData.media_wa_type}? <pre>{JSON.stringify(messageData,null,2)}</pre></div>
     {/if}
   </div>
   {/if}
