@@ -58,15 +58,6 @@
     justify-content: space-around;
   }
 
-  .message__bubble {
-    background-color: #ffffff;
-    border-radius: 4px;
-    max-width: 50%;
-    margin: 2px 0;
-    box-shadow: 0 1px 2px -1.5px #000;
-    position: relative;
-  }
-
   .message__unknown {
     padding: 4px 10px;
     font-size: 0.6em;
@@ -74,21 +65,5 @@
     white-space: pre-line;
     line-height: 1.2;
     opacity: 0.5;
-  }
-  .message__bubble--first {
-    margin: 12px 0 2px;
-  }
-
-  .message__bubble--first::before {
-    content: " ";
-    position: absolute;
-    width: 0;
-    height: 0;
-    height: 0;
-    top: 0px;
-    left: -10px;
-    border-style: solid;
-    border-width: 10px 10px 10px 10px;
-    border-color: #ffffff transparent transparent transparent;
   }
 </style>

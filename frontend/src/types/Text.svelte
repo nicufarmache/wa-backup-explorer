@@ -31,13 +31,4 @@
     padding: 20px 20px 15px;
     position: relative;
   }
-  .text__time {
-    font-size: 0.7rem;
-    float: right;
-    margin-left: 30px;
-    opacity: 0.5;
-    line-height: 1;
-    margin-top: 0.7rem;
-    margin-bottom: 0.4rem;
-  }
 </style>
