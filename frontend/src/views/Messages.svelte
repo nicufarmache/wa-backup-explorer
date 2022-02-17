@@ -5,7 +5,7 @@
   import SvelteInfiniteScroll from "svelte-infinite-scroll";
   import axios from 'axios';
 
-  import Message from './Message.svelte';
+  import Message from '../components/Message.svelte';
 
   export let selectedChat;
 

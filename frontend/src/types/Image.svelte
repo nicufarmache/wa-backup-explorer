@@ -1,7 +1,7 @@
 <script>
-  export let messageData;
+  import Caption from '../components/Caption.svelte';
 
-  import Caption from './Caption.svelte';
+  export let messageData;
 </script>
 
 <div class="image">

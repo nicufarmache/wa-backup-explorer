@@ -1,5 +1,6 @@
 <script>
   import emojiRegex from 'emoji-regex';
+  import Time from '../components/Time.svelte';
 
   export let messageData;
 
@@ -7,12 +8,14 @@
     const regex = emojiRegex();
     const match = regex.exec(text);
     return (match && match[0] && match[0] === text)
-  }
+  };
 
 
 </script>
 
-<div class="text {isEmoji(messageData.data) ? 'text--emoji': ''}">{messageData.data} <span class="text__time">{messageData.time}</span></div>
+<div class="text {isEmoji(messageData.data) ? 'text--emoji' : ''}">{messageData.data}
+   <Time messageData={messageData} isEmoji={isEmoji(messageData.data)} />
+</div>
 
 <style>
   .text {
@@ -36,13 +39,5 @@
     line-height: 1;
     margin-top: 0.7rem;
     margin-bottom: 0.4rem;
-  }
-
-  .text--emoji .text__time {
-    margin-left: 0px;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    margin-right: 0.4rem;
   }
 </style>

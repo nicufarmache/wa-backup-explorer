@@ -1,13 +1,13 @@
 <script>
-  import AudioPlayer from './AudioPlayer.svelte';
-  import Caption from './Caption.svelte';
+  import AudioPlayer from '../components/AudioPlayer.svelte';
+  import Time from '../components/Time.svelte';
 
   export let messageData;
 </script>
 
 <div class="audio">
   <AudioPlayer src="/files/WhatsApp/{messageData.file_path}" />
-  <Caption messageData={messageData} noOverlay={true}/>
+  <Time messageData={messageData} />
 </div>
 
 <style>

@@ -1,5 +1,5 @@
 <script>
-  import Caption from './Caption.svelte';
+  import Caption from '../components/Caption.svelte';
 
   export let messageData;
 </script>

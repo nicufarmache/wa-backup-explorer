@@ -1,14 +1,15 @@
 <script>
   export let messageData;
   export let isOverlay;
+  export let isEmoji;
   export let prefix;
 </script>
 
-<span class="{isOverlay===true ? 'time--time' : 'time--captiontime'}">{prefix ?? ''} {messageData.time}</span>
+<span class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'text--withemoji' : ''}">{prefix ?? ''} {messageData.time}</span>
 
 <style>
 
-  .time--captiontime {
+  .time--withtext {
     font-size: 0.7rem;
     float: right;
     margin-left: 30px;
@@ -18,7 +19,15 @@
     margin-bottom: 0.4rem;
   }
 
-  .time--time {
+  .text--withemoji {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    margin-left: 0px;
+    margin-right: 0.4rem;
+  }
+
+  .time--overlay {
     position: absolute;
     bottom: 0;
     right: 0;

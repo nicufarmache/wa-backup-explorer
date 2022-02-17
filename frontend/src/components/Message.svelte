@@ -1,11 +1,11 @@
 <script>
-  import Text from './Text.svelte';
+  import Deleted from '../types/Deleted.svelte';
+  import Text from '../types/Text.svelte';
+  import Image from '../types/Image.svelte';
+  import Audio from '../types/Audio.svelte';
+  import Video from '../types/Video.svelte';
+  import Gif from '../types/Gif.svelte';
   import Name from './Name.svelte';
-  import Image from './Image.svelte';
-  import Audio from './Audio.svelte';
-  import Video from './Video.svelte';
-  import Gif from './Gif.svelte';
-  import Deleted from './Deleted.svelte';
   import Status from './Status.svelte';
 
   export let messageData;
