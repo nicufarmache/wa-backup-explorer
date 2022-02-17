@@ -8,7 +8,7 @@
 
 <style>
   .name {
-    padding: 3px 10px;
+    padding: 3px 8px 0;
     font-size: 0.8em;
     line-height: 1.6;
     color: var(--name-color);

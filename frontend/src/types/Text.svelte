@@ -19,7 +19,7 @@
 
 <style>
   .text {
-    padding: 4px 10px;
+    padding: 5px 8px;
     font-size: 0.9em;
     word-break: break-word;
     white-space: pre-line;

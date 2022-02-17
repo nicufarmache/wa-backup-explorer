@@ -5,7 +5,10 @@
   export let prefix = null;
 </script>
 
-<span class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'text--withemoji' : ''}">{prefix ?? ''} {messageData.time}</span>
+<span title="{messageData.date} {messageData.time}"
+      class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'text--withemoji' : ''}">
+  {prefix ?? ''} {messageData.time}
+</span>
 
 <style>
 
@@ -15,8 +18,8 @@
     margin-left: 30px;
     opacity: 0.5;
     line-height: 1;
-    margin-top: 0.7rem;
-    margin-bottom: 0.4rem;
+    margin-top: 9px;
+    margin-right: -5px;
   }
 
   .text--withemoji {

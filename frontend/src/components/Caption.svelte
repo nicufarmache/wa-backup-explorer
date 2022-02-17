@@ -14,7 +14,8 @@
 
 <style>
   .caption {
-    padding: 0 6px;
-    margin-top: 4px;
+    padding: 0 4px;
+    margin-top: 2px;
+    line-height: 1.2;
   }
 </style>

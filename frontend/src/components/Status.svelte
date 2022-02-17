@@ -1,4 +1,6 @@
 <script>
+import Unknown from '../types/Unknown.svelte';
+
 export let messageData;
 
 const isStatusChange = (messageData.data !== null) && (messageData.name !== null);
@@ -6,6 +8,8 @@ const isStatusChange = (messageData.data !== null) && (messageData.name !== null
 
 {#if isStatusChange}
   <div class="status">{messageData.name} changed the status to ″{messageData.data}″</div>
+{:else}
+  <Unknown messageData={messageData} />
 {/if}
 
 <style>
