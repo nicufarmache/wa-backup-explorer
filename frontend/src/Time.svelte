@@ -1,0 +1,36 @@
+<script>
+  export let messageData;
+  export let isOverlay;
+  export let prefix;
+</script>
+
+<span class="{isOverlay===true ? 'time--time' : 'time--captiontime'}">{prefix ?? ''} {messageData.time}</span>
+
+<style>
+
+  .time--captiontime {
+    font-size: 0.7rem;
+    float: right;
+    margin-left: 30px;
+    opacity: 0.5;
+    line-height: 1;
+    margin-top: 0.7rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .time--time {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    font-size: 0.7rem;
+    opacity: 1;
+    line-height: 1;
+    margin: 4px;
+    padding: 10px 4px 4px 4px;
+    color: #ffffff;
+    background: linear-gradient(rgba(0%,0%,0%,0), rgba(0%,0%,0%,0.2));
+    text-align: right;
+    border-radius: 0 0 4px 4px;
+  }
+</style>

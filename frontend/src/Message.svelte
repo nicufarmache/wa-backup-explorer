@@ -33,7 +33,7 @@
     {:else if messageData.media_wa_type == 15}
       <Deleted messageData={messageData} />
     {:else}
-      <div>UNKNOWN TYPE: {messageData.media_wa_type}? <pre>{JSON.stringify(messageData,null,2)}</pre></div>
+      <div class="message__unknown">Unknown type {messageData.media_wa_type}<pre>{JSON.stringify(messageData,null,2)}</pre></div>
     {/if}
   </div>
   {/if}
@@ -69,6 +69,15 @@
     margin: 2px 0;
     box-shadow: 0 1px 2px -1.5px #000;
     position: relative;
+  }
+
+  .message__unknown {
+    padding: 4px 10px;
+    font-size: 0.6em;
+    word-break: break-word;
+    white-space: pre-line;
+    line-height: 1.2;
+    opacity: 0.5;
   }
   .message__bubble--first {
     margin: 12px 0 2px;

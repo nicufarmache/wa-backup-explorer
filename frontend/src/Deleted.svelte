@@ -2,7 +2,7 @@
   export let messageData;
 </script>
 
-<div class="deleted">{messageData.isSent ? 'You': messageData.name} deleted this message<span class="deleted__time">{messageData.time}</span></div>
+<div class="deleted">This message was deleted<span class="deleted__time">{messageData.time}</span></div>
 
 <style>
   .deleted {
