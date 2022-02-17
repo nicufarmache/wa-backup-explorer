@@ -2,7 +2,7 @@
   import Time from './Time.svelte';
 
   export let messageData;
-  export let timePrefix;
+  export let timePrefix = null;
 
 </script>
 

@@ -1,8 +1,8 @@
 <script>
   export let messageData;
-  export let isOverlay;
-  export let isEmoji;
-  export let prefix;
+  export let isOverlay = false;
+  export let isEmoji = false;
+  export let prefix = null;
 </script>
 
 <span class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'text--withemoji' : ''}">{prefix ?? ''} {messageData.time}</span>

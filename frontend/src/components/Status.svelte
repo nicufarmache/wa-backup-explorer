@@ -1,8 +1,12 @@
 <script>
 export let messageData;
+
+const isStatusChange = (messageData.data !== null) && (messageData.name !== null);
 </script>
 
-<div class="status">{messageData.name} changed the status to "{messageData.data}""</div>
+{#if isStatusChange}
+  <div class="status">{messageData.name} changed the status to ″{messageData.data}″</div>
+{/if}
 
 <style>
   .status {
