@@ -6,6 +6,8 @@
   const toogleDebug = () => {
     showDebug = !showDebug;
   }
+
+  $: messageData, showDebug = false;
 </script>
 
 <li class="bubble {messageData.isSent ? 'bubble--sent' : ''} {messageData.isStatus ? 'bubble--status' : ''}" id="{messageData._id}">
