@@ -6,7 +6,7 @@
 </script>
 
 <span title="{messageData.date} {messageData.time}"
-      class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'text--withemoji' : ''}">
+      class="{isOverlay===true ? 'time--overlay' : 'time--withtext'} {isEmoji ? 'time--withemoji' : ''}">
   {prefix ?? ''} {messageData.time}
 </span>
 
@@ -22,12 +22,12 @@
     margin-right: -5px;
   }
 
-  .text--withemoji {
+  .time--withemoji {
     position: absolute;
     bottom: 0;
     right: 0;
-    margin-left: 0px;
-    margin-right: 0.4rem;
+    margin-bottom: 2px;
+    margin-right: 3px;
   }
 
   .time--overlay {
