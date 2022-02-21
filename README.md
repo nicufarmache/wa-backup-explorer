@@ -10,7 +10,7 @@
   *  `WhatsApp` folder from the phone's storage `Android/media/com.whatsapp/`
   *  `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
 1. Run `node decrypt.js`
-1. Run `npm run startdev` and at the same time in a different console run `npm run fedev`
+1. Run `npm start`
 1. Go to http://localhost:3000/fe/
 
 Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Decrypter to decrypt the the database and then copy `msgstore.db` to `Files/`
