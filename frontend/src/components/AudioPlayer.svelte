@@ -8,6 +8,7 @@
 <style>
   .audioplayer__audio {
     width: 500px;
+    max-width: 100%;
     display: block;
   }
 </style>

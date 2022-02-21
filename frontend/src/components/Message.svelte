@@ -1,4 +1,5 @@
 <script>
+  import { TYPE } from '../consts';
   import Bubble from './Bubble.svelte';
   import Name from './Name.svelte';
   import Status from './Status.svelte';
@@ -21,17 +22,17 @@
   {/if}
   {#if messageData.isStatus}
     <Status messageData={messageData} />
-  {:else if messageData.media_wa_type == 0}
+  {:else if messageData.media_wa_type === TYPE.TEXT}
     <Text messageData={messageData} />
-  {:else if messageData.media_wa_type == 1}
+  {:else if messageData.media_wa_type === TYPE.IMAGE}
     <Image messageData={messageData} />
-  {:else if messageData.media_wa_type == 2}
+  {:else if messageData.media_wa_type === TYPE.AUDIO}
     <Audio messageData={messageData} />
-  {:else if messageData.media_wa_type == 3}
+  {:else if messageData.media_wa_type === TYPE.VIDEO}
     <Video messageData={messageData} />
-  {:else if messageData.media_wa_type == 13}
+  {:else if messageData.media_wa_type === TYPE.GIF}
     <Gif messageData={messageData} />
-  {:else if messageData.media_wa_type == 15}
+  {:else if messageData.media_wa_type === TYPE.DELETED}
     <Deleted messageData={messageData} />
   {:else}
     <Unknown messageData={messageData} />

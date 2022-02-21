@@ -21,6 +21,7 @@
   }
   .video__video {
     width: auto;
+    min-width: 13vw;
     max-width: 100%;
     height: 400px;
     display: block;

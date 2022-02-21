@@ -1,4 +1,6 @@
 <script>
+  import { TYPE } from '../consts';
+
   export let messageData;
 
   let showDebug = false;
@@ -10,11 +12,16 @@
   $: messageData, showDebug = false;
 </script>
 
-<li class="bubble {messageData.isSent ? 'bubble--sent' : ''} {messageData.isStatus ? 'bubble--status' : ''}" id="{messageData._id}">
-  <div class="bubble__container {(!messageData.isStatus && messageData.isFirstFromUser) ? 'bubble__container--first' : ''}">
+<li class="bubble"
+    class:bubble--sent={messageData.isSent}
+    class:bubble--status={messageData.isStatus}
+    id="{messageData._id}">
+  <div class="bubble__container"
+       class:bubble__container--narrow={[TYPE.IMAGE, TYPE.GIF, TYPE.VIDEO, TYPE.AUDIO].includes(messageData.media_wa_type)}
+       class:bubble__container--first={!messageData.isStatus && messageData.isFirstFromUser}>
     <div class="bubble__info" on:click={toogleDebug}>ⓘ</div>
     <div class="bubble__debug {showDebug ? 'bubble__debug--show' : ''}">
-      <div>{JSON.stringify(messageData, null, 2)}</div>
+      <div>{JSON.stringify({...messageData, thumb_image: "REDACTED FOR LENGTH"}, null, 2)}</div>
     </div>
     <slot></slot>
   </div>
@@ -40,10 +47,14 @@
   .bubble__container {
     background-color: #ffffff;
     border-radius: 4px;
-    max-width: 50%;
+    max-width: 66.66%;
     margin: 2px 0;
     box-shadow: 0 1px 2px -1.5px #000;
     position: relative;
+  }
+
+  .bubble__container--narrow {
+    max-width: 33.33%;
   }
 
   .bubble__container--first {

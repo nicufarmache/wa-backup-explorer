@@ -21,6 +21,7 @@
 
   .image__image {
     width: 100%;
+    min-width: 13vw;
     height: 400px;
     display: block;
     border-radius: 4px;

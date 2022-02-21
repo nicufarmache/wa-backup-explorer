@@ -1,4 +1,4 @@
-export const MEDIA_WA_TYPE = {
+export const TYPE_INT = {
   TEXT: 0,
   IMAGE: 1,
   AUDIO: 2,
@@ -14,7 +14,12 @@ export const MEDIA_WA_TYPE = {
   STICKER: 20,
 };
 
-export const MESSAGE_STATUS = {
+export const TYPE = Object.keys(TYPE_INT).reduce((acc, key) => {
+  acc[key] = `${TYPE_INT[key]}`;
+  return acc;
+}, {});
+
+export const STATUS = {
   READ: 0,
   SERVER: 4,
   DEVICE: 5,

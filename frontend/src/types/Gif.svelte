@@ -26,6 +26,7 @@
 
   .gif__video {
     max-width: 100%;
+    min-width: 13vw;
     display: block;
     border-radius: 4px;
     object-fit: cover;

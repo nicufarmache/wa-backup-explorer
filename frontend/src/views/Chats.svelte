@@ -81,10 +81,9 @@
 
 <style>
   .chats {
-    max-width: 600px;
     border-right: 1px solid rgba(0,0,0,.1);
-    min-width: 430px;
-    width: 33%;
+    min-width: 300px;
+    width: 43%;
     height: 100vh;
     display: flex;
     flex-direction: column;
