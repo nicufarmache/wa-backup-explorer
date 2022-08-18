@@ -1,22 +1,21 @@
-export const processMessages = (list, contacts) => {
-  const match = (searchNumber) => {
-    if (searchNumber === null) return null;
-    let index;
-    index = contacts
-      .findIndex(contact => contact.phones.includes(searchNumber));
-    if (index !== -1) return index;
-    index = contacts
-      .findIndex(contact => contact.phones.findIndex(phone => searchNumber.endsWith(phone)));
-    if (index !== -1) return index;
-    return null;
-  };
+import { match } from './contacts';
 
+export const processMessages = (list, contacts) => {
   const generateColor = (colorIndex) => ((colorIndex === null) ? '#777777' : `hsl(${(colorIndex * 105) % 360}, 50%, 50%)`);
   const parseUser = (user) => {
-    const id = match(user);
+    const id = match(user, contacts);
     const name = id ? contacts[id].name : user && `+${user}`;
     const color = generateColor((user && user % 10000) || null);
     return [ name, color ];
+  };
+  const replaceTags = (text) => {
+    if (!text) return text;
+    const regex = /@(\d{7,})/g;
+    return text.replaceAll(regex, (matchedText, matchedNumber) => {
+      const id = match(matchedNumber, contacts);
+      const name = id ? contacts[id].name : matchedNumber;
+      return `@${name}`;
+    });
   };
 
   let lastUser = null;
@@ -30,10 +29,12 @@ export const processMessages = (list, contacts) => {
     newLine.isStatus = (dbLine.from_me === 1) && (dbLine.status === 6);
     newLine.isSent = (dbLine.from_me === 1) && (dbLine.status !== 6);
     newLine.hasQuote = !!dbLine.quoted;
+    newLine.text_data = replaceTags(dbLine.text_data);
 
     if (newLine.hasQuote) {
       // eslint-disable-next-line max-len
       [ newLine.quoted.name, newLine.quoted.color ] = parseUser(dbLine.quoted.user, dbLine.quoted.contact);
+      newLine.quoted.text_data = replaceTags(dbLine.quoted.text_data);
     }
 
     // calculate firsts
