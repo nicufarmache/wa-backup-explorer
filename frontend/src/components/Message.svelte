@@ -18,7 +18,7 @@
 </script>
 
 <Bubble messageData={messageData}>
-  {#if isChat && !messageData.isSent && (messageData.isFirstFromUser || messageData.message_type !== TYPE.TEXT || messageData.hasQuote)}
+  {#if isChat && !messageData.isSent && !messageData.isStatus && (messageData.isFirstFromUser || messageData.message_type !== TYPE.TEXT || messageData.hasQuote)}
     <Name color={messageData.color}>{messageData.name}</Name>
   {/if}
   {#if messageData.hasQuote}

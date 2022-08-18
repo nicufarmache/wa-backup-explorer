@@ -15,7 +15,6 @@
 
 <style>
   .quote {
-    padding: 2px 2px;
     margin: 2px 4px;
     border-radius: 8px;
     background-color: rgba(128, 128, 128, 0.1);
