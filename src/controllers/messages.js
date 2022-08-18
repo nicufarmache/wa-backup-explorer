@@ -1,69 +1,96 @@
 import Model from '../models/model';
 import { contacts } from '../models/contacts';
+import e from 'express';
 
 const messagesModel = new Model(`
-  messages
-  LEFT JOIN message_media on messages._id = message_media.message_row_id
-  LEFT JOIN messages_quotes on messages.quoted_row_id = messages_quotes._id
+  message
+  LEFT JOIN message_media ON message_media.message_row_id = message._id
+  LEFT JOIN jid ON jid._id = message.sender_jid_row_id
+  LEFT JOIN message_system ON message_system.message_row_id = message._id
+  LEFT JOIN message_quoted ON message_quoted.message_row_id = message._id
+  LEFT JOIN message_quoted_media ON message_quoted_media.message_row_id = message._id
+  LEFT JOIN jid AS jid_quoted ON jid_quoted._id = message_quoted.sender_jid_row_id
+
 `);
 
 export const messagesPage = (req, res) => {
   const data = messagesModel.all(`
-    messages._id,
-    messages.key_remote_jid,
-    messages.key_from_me,
-    messages.status,
-    messages.data,
-    messages.quoted_row_id,
-    messages.timestamp,
-    messages.media_wa_type,
-    messages.media_url,
-    messages.media_mime_type,
-    messages.media_name,
-    messages.media_caption,
-    messages.media_duration,
-    messages.latitude,
-    messages.longitude,
-    messages.remote_resource,
-    messages.raw_data,
-    messages.thumb_image,
-    messages_quotes._id AS quote_id,
-    messages_quotes.key_remote_jid AS quote_key_remote_jid,
-    messages_quotes.key_from_me AS quote_key_from_me,
-    messages_quotes.status AS quote_status,
-    messages_quotes.data AS quote_data,
-    messages_quotes.quoted_row_id AS quote_quoted_row_id,
-    messages_quotes.timestamp AS quote_timestamp,
-    messages_quotes.media_wa_type AS quote_media_wa_type,
-    messages_quotes.media_url AS quote_media_url,
-    messages_quotes.media_mime_type AS quote_media_mime_type,
-    messages_quotes.media_name AS quote_media_name,
-    messages_quotes.media_caption AS quote_media_caption,
-    messages_quotes.media_duration AS quote_media_duration,
-    messages_quotes.latitude AS quote_latitude,
-    messages_quotes.longitude AS quote_longitude,
-    messages_quotes.remote_resource AS quote_remote_resource,
-    messages_quotes.raw_data AS quote_raw_data,
-    messages_quotes.thumb_image AS quote_thumb_image,
+    message._id,
+    message.chat_row_id,
+    message.from_me,
+    message.key_id,
+    message.sender_jid_row_id,
+    message.status,
+    message.broadcast,
+    message.recipient_count,
+    message.participant_hash,
+    message.origination_flags,
+    message.origin,
+    message.timestamp,
+    message.received_timestamp,
+    message.receipt_server_timestamp,
+    message.message_type,
+    message.text_data,
+    message.starred,
+    message.lookup_tables,
+    message.sort_id,
+    message.message_add_on_flags,
+
     message_media.file_path,
-    message_media.file_size,
-    message_media.face_x,
-    message_media.face_y,
     message_media.width,
-    message_media.height
+    message_media.height,
+
+    message_quoted.from_me AS quoted_from_me,
+    message_quoted.timestamp AS quoted_timestamp,
+    message_quoted.message_type AS quoted_message_type,
+    message_quoted.text_data AS quoted_text_data,
+
+    message_quoted_media.file_path AS quoted_file_path,
+    message_quoted_media.width AS quoted_width,
+    message_quoted_media.height AS quoted_height,
+
+    jid_quoted.user as quoted_user,
+
+    message_system.action_type,
+
+    jid.user
+
   `, `
-    WHERE messages.key_remote_jid='${req.params.remote}'
-    ORDER BY messages._id DESC
+    WHERE message.chat_row_id='${req.params.id}'
+    ORDER BY message._id DESC
     LIMIT ${req.params.start}, ${req.params.count}
   `);
 
   contacts.onReady(() => {
     const dataWithContacts = data.map(line => {
-      const newLine = line;
-      if (line.remote_resource) {
-        const id = contacts.match(line.remote_resource.split('@')[0]);
+      const newLine = {};
+      if (line.quoted_message_type !== null) {
+        newLine.quoted = {};
+      }
+      Object.keys(line).forEach((prop) => {
+        if (prop.startsWith('quoted_')) {
+          if (newLine.quoted) {
+            const newProp = prop.replace('quoted_', '');
+            newLine.quoted[newProp] = line[prop];
+          }
+        } else {
+          newLine[prop] = line[prop];
+        }
+      });
+
+      if (newLine.user) {
+        const id = contacts.match(newLine.user);
         if (id) {
           newLine.contact = {
+            id,
+            name: contacts.list[id].name,
+          };
+        }
+      }
+      if (newLine.quoted?.user) {
+        const id = contacts.match(newLine.quoted.user);
+        if (id) {
+          newLine.quoted.contact = {
             id,
             name: contacts.list[id].name,
           };

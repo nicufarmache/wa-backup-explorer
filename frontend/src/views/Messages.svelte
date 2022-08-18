@@ -24,27 +24,37 @@
   const generateColor = (colorIndex) => (colorIndex===null) ? '#777777' : `hsl(${colorIndex * 105 % 360}, 50%, 50%)`;
 
   const processMessages = (list) => {
-    let lastRemoteResource = null;
+    let lastUser = null;
     let lastDate = null;
     return list.map(dbLine => {
       const newLine = dbLine;
       newLine.date = Intl.DateTimeFormat(undefined, {dateStyle: "long"}).format(dbLine.timestamp);
       newLine.time = Intl.DateTimeFormat(undefined, {timeStyle: "short"}).format(dbLine.timestamp);
-      newLine.name = dbLine.remote_resource && '+' + dbLine.remote_resource.split('@')[0];
+      newLine.name = dbLine.user && '+' + dbLine.user;
       if (dbLine.contact) {
         newLine.name = dbLine.contact.name
       }
-      newLine.memberIndex = dbLine.remote_resource && dbLine.remote_resource.split('@')[0] % 10000 || null
+      newLine.memberIndex = dbLine.user && dbLine.user % 10000 || null
       newLine.color = generateColor(newLine.memberIndex);
-      newLine.isStatus = (dbLine.key_from_me === 1) && (dbLine.status === 6);
-      newLine.isSent = (dbLine.key_from_me === 1) && (dbLine.status !== 6);
+      newLine.isStatus = (dbLine.from_me === 1) && (dbLine.status === 6);
+      newLine.isSent = (dbLine.from_me === 1) && (dbLine.status !== 6);
+      newLine.hasQuote = !!dbLine.quoted;
+
+      if (newLine.hasQuote) {
+        newLine.quoted.name = dbLine.quoted.user && '+' + dbLine.quoted.user;
+        if (dbLine.quoted.contact) {
+          newLine.quoted.name = dbLine.quoted.contact.name
+        }
+        newLine.quoted.memberIndex = dbLine.quoted.user && dbLine.quoted.user % 10000 || null
+        newLine.quoted.color = generateColor(newLine.quoted.memberIndex);
+      }
 
       //calculate firts
       newLine.isFirstOnDay = (lastDate !== newLine.date);
       lastDate = newLine.date;
       if(!newLine.isStatus) {
-        newLine.isFirstFromUser = (lastRemoteResource !== dbLine.remote_resource);
-        lastRemoteResource = dbLine.remote_resource;
+        newLine.isFirstFromUser = (lastUser !== dbLine.user);
+        lastUser = dbLine.user;
       }
       return newLine;
     })
@@ -60,7 +70,7 @@
     }
 
     chatName = selectedChat.name;
-    axios.get(`/v1/messages/${selectedChat.remoteJid}/0/${limit}`)
+    axios.get(`/v1/messages/${selectedChat.id}/0/${limit}`)
       .then(function (response) {
         messageList = processMessages(response.data.messages.reverse());
         shouldScrollToBottom = firstTime

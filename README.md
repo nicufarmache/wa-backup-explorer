@@ -9,11 +9,13 @@
 1. Copy the following to `Files/` :
   *  `WhatsApp` folder from the phone's storage `Android/media/com.whatsapp/`
   *  `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
-1. Run `node decrypt.js`
+1. Run `node decrypt.js` or use alternative method bellow
 1. Run `npm start`
 1. Go to http://localhost:3000/fe/
 
-Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Decrypter to decrypt the the database and then copy `msgstore.db` to `Files/`
+Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Crypt15-Decrypter to decrypt the the database and then copy `msgstore.db` to `Files/`
+
+`python3 decrypt14_15.py -v ../wabackupexplorer/Key/key ../wabackupexplorer/Files/WhatsApp/Databases/msgstore.db.crypt14 ../wabackupexplorer/Files/msgstore.db`
 
 ### How to extract key
 

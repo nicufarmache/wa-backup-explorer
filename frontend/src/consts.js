@@ -1,4 +1,4 @@
-export const TYPE_INT = {
+export const TYPE = {
   TEXT: 0,
   IMAGE: 1,
   AUDIO: 2,
@@ -14,10 +14,19 @@ export const TYPE_INT = {
   STICKER: 20,
 };
 
-export const TYPE = Object.keys(TYPE_INT).reduce((acc, key) => {
-  acc[key] = `${TYPE_INT[key]}`;
-  return acc;
-}, {});
+// export const TYPE = Object.keys(TYPE_INT).reduce((acc, key) => {
+//   acc[key] = `${TYPE_INT[key]}`;
+//   return acc;
+// }, {});
+
+export const ACTION_TYPE = {
+  CHANGE_STATUS: 11,
+  CHANGE_GROUP_ICON: 6,
+  ADDED_YOU: 12,
+  CODE_CHANGED: 18,
+  MESSAGES_ARE_ENCRYPTED: 67,
+
+}
 
 export const STATUS = {
   READ: 0,

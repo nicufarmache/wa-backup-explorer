@@ -7,8 +7,8 @@
 
 </script>
 
-{#if forceText || messageData.media_caption !== null}
-  <div class="caption">{messageData.media_caption ?? ''}
+{#if forceText || messageData.text_data !== null}
+  <div class="caption">{messageData.text_data ?? ''}
   &nbsp;
   <Time messageData={messageData} prefix={timePrefix} /></div>
 {:else}

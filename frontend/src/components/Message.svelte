@@ -2,6 +2,7 @@
   import { TYPE } from '../consts';
   import Bubble from './Bubble.svelte';
   import Name from './Name.svelte';
+  import Quote from './Quote.svelte';
   import Status from './Status.svelte';
   import Unknown from '../types/Unknown.svelte';
   import Deleted from '../types/Deleted.svelte';
@@ -17,22 +18,25 @@
 </script>
 
 <Bubble messageData={messageData}>
-  {#if isChat && !messageData.isSent && messageData.isFirstFromUser}
+  {#if isChat && !messageData.isSent && (messageData.isFirstFromUser || messageData.message_type !== TYPE.TEXT || messageData.hasQuote)}
     <Name color={messageData.color}>{messageData.name}</Name>
+  {/if}
+  {#if messageData.hasQuote}
+    <Quote messageData={messageData}></Quote>
   {/if}
   {#if messageData.isStatus}
     <Status messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.TEXT}
+  {:else if messageData.message_type === TYPE.TEXT}
     <Text messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.IMAGE}
+  {:else if messageData.message_type === TYPE.IMAGE}
     <Image messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.AUDIO}
+  {:else if messageData.message_type === TYPE.AUDIO}
     <Audio messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.VIDEO}
+  {:else if messageData.message_type === TYPE.VIDEO}
     <Video messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.GIF}
+  {:else if messageData.message_type === TYPE.GIF}
     <Gif messageData={messageData} />
-  {:else if messageData.media_wa_type === TYPE.DELETED}
+  {:else if messageData.message_type === TYPE.DELETED}
     <Deleted messageData={messageData} />
   {:else}
     <Unknown messageData={messageData} />

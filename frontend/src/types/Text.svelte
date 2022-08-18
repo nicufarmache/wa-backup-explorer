@@ -13,8 +13,8 @@
 
 </script>
 
-<div class="text {isEmoji(messageData.data) ? 'text--emoji' : ''}">{messageData.data}
-   <Time messageData={messageData} isEmoji={isEmoji(messageData.data)} />
+<div class="text {isEmoji(messageData.text_data) ? 'text--emoji' : ''}">{messageData.text_data}
+   <Time messageData={messageData} isEmoji={isEmoji(messageData.text_data)} />
 </div>
 
 <style>

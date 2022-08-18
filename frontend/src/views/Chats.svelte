@@ -24,7 +24,7 @@
         }
 
         return {
-          remoteJid: dbLine.raw_string_jid,
+          id: dbLine._id,
           isChat,
           name,
           lastMessage: date.toLocaleString(),
