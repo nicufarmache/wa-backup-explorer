@@ -25,8 +25,7 @@ export const ACTION_TYPE = {
   ADDED_YOU: 12,
   CODE_CHANGED: 18,
   MESSAGES_ARE_ENCRYPTED: 67,
-
-}
+};
 
 export const STATUS = {
   READ: 0,

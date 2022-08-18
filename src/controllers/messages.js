@@ -1,6 +1,4 @@
 import Model from '../models/model';
-import { contacts } from '../models/contacts';
-import e from 'express';
 
 const messagesModel = new Model(`
   message
@@ -61,45 +59,25 @@ export const messagesPage = (req, res) => {
     LIMIT ${req.params.start}, ${req.params.count}
   `);
 
-  contacts.onReady(() => {
-    const dataWithContacts = data.map(line => {
-      const newLine = {};
-      if (line.quoted_message_type !== null) {
-        newLine.quoted = {};
-      }
-      Object.keys(line).forEach((prop) => {
-        if (prop.startsWith('quoted_')) {
-          if (newLine.quoted) {
-            const newProp = prop.replace('quoted_', '');
-            newLine.quoted[newProp] = line[prop];
-          }
-        } else {
-          newLine[prop] = line[prop];
+  const processedData = data.map(line => {
+    const newLine = {};
+    if (line.quoted_message_type !== null) {
+      newLine.quoted = {};
+    }
+    Object.keys(line).forEach((prop) => {
+      if (prop.startsWith('quoted_')) {
+        if (newLine.quoted) {
+          const newProp = prop.replace('quoted_', '');
+          newLine.quoted[newProp] = line[prop];
         }
-      });
-
-      if (newLine.user) {
-        const id = contacts.match(newLine.user);
-        if (id) {
-          newLine.contact = {
-            id,
-            name: contacts.list[id].name,
-          };
-        }
+      } else {
+        newLine[prop] = line[prop];
       }
-      if (newLine.quoted?.user) {
-        const id = contacts.match(newLine.quoted.user);
-        if (id) {
-          newLine.quoted.contact = {
-            id,
-            name: contacts.list[id].name,
-          };
-        }
-      }
-      return newLine;
     });
-    res.status(200).json({ messages: dataWithContacts });
+
+    return newLine;
   });
+  res.status(200).json({ messages: processedData });
 
   // thumb_image is JPEG with extra header pic starts at 0x1B
 };

@@ -4,6 +4,8 @@
   import List from '@smui/list';
   import SvelteInfiniteScroll from "svelte-infinite-scroll";
   import axios from 'axios';
+  import { processMessages } from '../utils/messages'
+  import { contacts } from '../stores';
 
   import Message from '../components/Message.svelte';
 
@@ -21,44 +23,6 @@
   let previousScrollTop;
   let containerEl;
 
-  const generateColor = (colorIndex) => (colorIndex===null) ? '#777777' : `hsl(${colorIndex * 105 % 360}, 50%, 50%)`;
-
-  const processMessages = (list) => {
-    let lastUser = null;
-    let lastDate = null;
-    return list.map(dbLine => {
-      const newLine = dbLine;
-      newLine.date = Intl.DateTimeFormat(undefined, {dateStyle: "long"}).format(dbLine.timestamp);
-      newLine.time = Intl.DateTimeFormat(undefined, {timeStyle: "short"}).format(dbLine.timestamp);
-      newLine.name = dbLine.user && '+' + dbLine.user;
-      if (dbLine.contact) {
-        newLine.name = dbLine.contact.name
-      }
-      newLine.memberIndex = dbLine.user && dbLine.user % 10000 || null
-      newLine.color = generateColor(newLine.memberIndex);
-      newLine.isStatus = (dbLine.from_me === 1) && (dbLine.status === 6);
-      newLine.isSent = (dbLine.from_me === 1) && (dbLine.status !== 6);
-      newLine.hasQuote = !!dbLine.quoted;
-
-      if (newLine.hasQuote) {
-        newLine.quoted.name = dbLine.quoted.user && '+' + dbLine.quoted.user;
-        if (dbLine.quoted.contact) {
-          newLine.quoted.name = dbLine.quoted.contact.name
-        }
-        newLine.quoted.memberIndex = dbLine.quoted.user && dbLine.quoted.user % 10000 || null
-        newLine.quoted.color = generateColor(newLine.quoted.memberIndex);
-      }
-
-      //calculate firts
-      newLine.isFirstOnDay = (lastDate !== newLine.date);
-      lastDate = newLine.date;
-      if(!newLine.isStatus) {
-        newLine.isFirstFromUser = (lastUser !== dbLine.user);
-        lastUser = dbLine.user;
-      }
-      return newLine;
-    })
-  }
 
   const loadMore = () => {
     hasMore = false;
@@ -72,7 +36,7 @@
     chatName = selectedChat.name;
     axios.get(`/v1/messages/${selectedChat.id}/0/${limit}`)
       .then(function (response) {
-        messageList = processMessages(response.data.messages.reverse());
+        messageList = processMessages(response.data.messages, $contacts);
         shouldScrollToBottom = firstTime
         shouldKeepScrollPosition = !firstTime
         previousScrollHeight = containerEl.scrollHeight;
