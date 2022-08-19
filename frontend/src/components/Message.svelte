@@ -11,6 +11,7 @@
   import Audio from '../types/Audio.svelte';
   import Video from '../types/Video.svelte';
   import Gif from '../types/Gif.svelte';
+  import Sticker from '../types/Sticker.svelte';
 
   export let messageData;
   export let isChat;
@@ -36,9 +37,16 @@
     <Video messageData={messageData} />
   {:else if messageData.message_type === TYPE.GIF}
     <Gif messageData={messageData} />
+  {:else if messageData.message_type === TYPE.STICKER}
+    <span></span>
   {:else if messageData.message_type === TYPE.DELETED}
     <Deleted messageData={messageData} />
   {:else}
     <Unknown messageData={messageData} />
   {/if}
+  <span slot="outside">
+    {#if messageData.message_type === TYPE.STICKER}
+      <Sticker messageData={messageData} />
+    {/if}
+  </span>
 </Bubble>

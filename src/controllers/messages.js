@@ -42,10 +42,12 @@ export const messagesPage = (req, res) => {
     message_quoted.timestamp AS quoted_timestamp,
     message_quoted.message_type AS quoted_message_type,
     message_quoted.text_data AS quoted_text_data,
+    message_quoted.key_id AS quoted_key_id,
 
     message_quoted_media.file_path AS quoted_file_path,
     message_quoted_media.width AS quoted_width,
     message_quoted_media.height AS quoted_height,
+    message_quoted_media.thumbnail AS quoted_thumbnail,
 
     jid_quoted.user as quoted_user,
 
@@ -74,6 +76,10 @@ export const messagesPage = (req, res) => {
         newLine[prop] = line[prop];
       }
     });
+
+    if (newLine?.quoted?.thumbnail) {
+      newLine.quoted.thumbnail = newLine?.quoted?.thumbnail.toString('base64');
+    }
 
     return newLine;
   });

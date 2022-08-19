@@ -2,15 +2,16 @@
   import Time from './Time.svelte';
 
   export let messageData;
+  export let withBubble = false;
   export let forceText = false;
   export let timePrefix = null;
 
 </script>
 
-{#if forceText || messageData.text_data !== null}
+{#if forceText || withBubble || messageData.text_data !== null}
   <div class="caption">{messageData.text_data ?? ''}
   &nbsp;
-  <Time messageData={messageData} prefix={timePrefix} /></div>
+  <Time messageData={messageData} prefix={timePrefix} withBubble={withBubble}/></div>
 {:else}
   <Time messageData={messageData} isOverlay={true} prefix={timePrefix} />
 {/if}

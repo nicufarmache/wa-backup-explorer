@@ -2,6 +2,7 @@
   import { TYPE } from '../consts';
 
   export let messageData;
+  let redactedData = {};
 
   let showDebug = false;
 
@@ -9,21 +10,31 @@
     showDebug = !showDebug;
   }
 
-  $: messageData, showDebug = false;
+  $: {
+    redactedData = {...messageData};
+    if (redactedData.quoted?.thumbnail){
+      redactedData.quoted = {...messageData.quoted, thumbnail: 'REDACTED'};
+    }
+    showDebug = false;
+  };
 </script>
 
 <li class="bubble"
+    class:bubble--animate={false}
     class:bubble--sent={messageData.isSent}
     class:bubble--status={messageData.isStatus}
-    id="{messageData._id}">
-  <div class="bubble__container"
-       class:bubble__container--narrow={[TYPE.IMAGE, TYPE.GIF, TYPE.VIDEO, TYPE.AUDIO].includes(messageData.media_wa_type)}
-       class:bubble__container--first={!messageData.isStatus && messageData.isFirstFromUser}>
+    id="{messageData.key_id}">
+  <div class="bubble__outsideContainer"
+    class:bubble__outsideContainer--narrow={[TYPE.IMAGE, TYPE.GIF, TYPE.VIDEO, TYPE.AUDIO].includes(messageData.media_wa_type)}
+    class:bubble__outsideContainer--first={!messageData.isStatus && messageData.isFirstFromUser}>
+    <div class="bubble__container">
     <div class="bubble__info" on:click={toogleDebug}>ⓘ</div>
     <div class="bubble__debug {showDebug ? 'bubble__debug--show' : ''}">
-      <div>{JSON.stringify({...messageData, thumb_image: "REDACTED FOR LENGTH"}, null, 2)}</div>
+      <div>{JSON.stringify(redactedData, null, 2)}</div>
     </div>
     <slot></slot>
+    </div>
+    <slot name="outside"></slot>
   </div>
 </li>
 
@@ -36,6 +47,9 @@
     padding: 0 max(16px, 8%);
     overflow: hidden;
   }
+  .bubble--animate {
+    animation: blink-1 0.6s both;
+  }
 
   .bubble--sent {
     justify-content: flex-end;
@@ -44,24 +58,26 @@
   .bubble--status {
     justify-content: space-around;
   }
+  .bubble__outsideContainer {
+    max-width: 66.66%;
+    margin: 2px 0;
+  }
   .bubble__container {
     background-color: #ffffff;
     border-radius: 4px;
-    max-width: 66.66%;
-    margin: 2px 0;
     box-shadow: 0 1px 2px -1.5px #000;
     position: relative;
   }
 
-  .bubble__container--narrow {
+  .bubble__outsideContainer--narrow {
     max-width: 33.33%;
   }
 
-  .bubble__container--first {
+  .bubble__outsideContainer--first {
     margin: 12px 0 2px;
   }
 
-  .bubble__container--first::before {
+  .bubble__outsideContainer--first .bubble__container::before {
     content: " ";
     position: absolute;
     width: 0;
@@ -107,4 +123,16 @@
   .bubble__debug--show {
     display: block;
   }
+  @keyframes blink-1 {
+    0%,
+    50%,
+    100% {
+      opacity: 1;
+    }
+    25%,
+    75% {
+      opacity: 0;
+    }
+  }
+
 </style>
