@@ -19,6 +19,8 @@ Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Crypt15-De
 
 ### How to extract key
 
+#### Option 1: Noxplayer
+
 1. Install noxplayer (https://www.bignox.com/)
 1. Run and enable root in settings
 1. Log in with Google account
@@ -30,6 +32,37 @@ Alternatively you can use https://github.com/ElDavoo/WhatsApp-Crypt14-Crypt15-De
 1. Paste file in `/mnt/shared/`
 1. File will be available on host in `/Users/<user>/Library/Application Support/NoxAppPlayer/Nox_share/` (On Mac)
 1. Close noxplayer and reactivate WhatsApp on phone
+
+#### Option 2: Android Studio
+
+1. Install andoid studio
+1. Create an emulator with play store
+      * make sure it has plenty storage
+      * (last tried pixel6a with tiramisu)
+1. Start emulator
+1. Check if `adb shell` is working
+1. Get rootAVD from https://gitlab.com/newbit/rootAVD
+      * run `./rootAVD.sh ListAllAVDs`
+      * run `./rootAVD.sh system-images/android-33/google_apis_playstore/arm64-v8a/ramdisk.img`
+      * (don't save state on restart)
+1. Cold boot after shutdown (3 dot menu)
+1. Check root
+      * run `adb shell`
+      * run `su`
+      * allow from dialog 
+      * run `whoami` (shoud show root)
+1. Install whatsapp
+      * restore backup
+1. Copy key
+      * run `adb shell`
+      * run `su`
+      * run `cp /data/data/com.whatsapp/files/key /storage/emulated/0/Download/`
+      * run `exit`
+      * run `exit` again to disconnect
+      * run `adb pull /storage/emulated/0/Download/key`
+      * key is in current directory now
+1. Stop emulator
+1. (log back in to phone now)
 
 
 ### How to copy WhatsApp folder from phone if it contains to many files
