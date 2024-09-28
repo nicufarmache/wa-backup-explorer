@@ -15,6 +15,9 @@
     if (redactedData.quoted?.thumbnail){
       redactedData.quoted = {...messageData.quoted, thumbnail: 'REDACTED'};
     }
+    if (redactedData.thumbnail){
+      redactedData = {...messageData, thumbnail: 'REDACTED'};
+    }
     showDebug = false;
   };
 </script>
@@ -63,6 +66,8 @@
     margin: 2px 0;
   }
   .bubble__container {
+    display: flex;
+    flex-direction: column;
     background-color: #ffffff;
     border-radius: 4px;
     box-shadow: 0 1px 2px -1.5px #000;

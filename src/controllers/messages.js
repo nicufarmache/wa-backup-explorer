@@ -3,6 +3,7 @@ import Model from '../models/model';
 const messagesModel = new Model(`
   message
   LEFT JOIN message_media ON message_media.message_row_id = message._id
+  LEFT JOIN message_thumbnail ON message_thumbnail.message_row_id = message._id
   LEFT JOIN jid ON jid._id = message.sender_jid_row_id
   LEFT JOIN message_system ON message_system.message_row_id = message._id
   LEFT JOIN message_quoted ON message_quoted.message_row_id = message._id
@@ -37,6 +38,8 @@ export const messagesPage = (req, res) => {
     message_media.file_path,
     message_media.width,
     message_media.height,
+
+    message_thumbnail.thumbnail AS thumbnail,
 
     message_quoted.from_me AS quoted_from_me,
     message_quoted.timestamp AS quoted_timestamp,
@@ -79,6 +82,10 @@ export const messagesPage = (req, res) => {
 
     if (newLine?.quoted?.thumbnail) {
       newLine.quoted.thumbnail = newLine?.quoted?.thumbnail.toString('base64');
+    }
+
+    if (newLine?.thumbnail) {
+      newLine.thumbnail = newLine?.thumbnail.toString('base64');
     }
 
     return newLine;

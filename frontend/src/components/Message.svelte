@@ -3,6 +3,7 @@
   import Bubble from './Bubble.svelte';
   import Name from './Name.svelte';
   import Quote from './Quote.svelte';
+  import Thumbnail from './Thumbnail.svelte';
   import Status from './Status.svelte';
   import Unknown from '../types/Unknown.svelte';
   import Deleted from '../types/Deleted.svelte';
@@ -24,6 +25,9 @@
   {/if}
   {#if messageData.hasQuote}
     <Quote messageData={messageData}></Quote>
+  {/if}
+  {#if messageData.thumbnail}
+    <Thumbnail messageData={messageData} />
   {/if}
   {#if messageData.isStatus}
     <Status messageData={messageData} />
