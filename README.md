@@ -13,7 +13,7 @@
   * `wadecrypt -v Key/key Files/WhatsApp/Databases/msgstore.db.crypt14 Files/msgstore.db`
   or
   * `wadecrypt -v Key/encrypted_backup.key Files/WhatsApp/Databases/msgstore.db.crypt15 Files/msgstore.db`
-1. Run `npm start`
+1. Run `npm run dev`
 1. Go to http://localhost:3000/fe/
 
 ### How to extract key

@@ -1,7 +1,7 @@
 import parse from 'csv-parse';
 import fs from 'fs';
 
-import { contactsFile } from '../settings';
+import { contactsFile } from '../settings.js';
 
 class Contacts {
   constructor() {

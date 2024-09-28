@@ -2,14 +2,18 @@
   "name": "wabackupexplorer",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "",
   "scripts": {
+    "start": "node ./src/bin/www",
     "febuild": "rollup -c",
+    "docker-build": "docker buildx build --platform=linux/amd64,linux/arm64 . -t nicufrm/wabackupexplorer",
+
+    "dev": "npm-run-all --parallel bedev fedev",
+    "bedev": "nodemon ./src/bin/www",
     "fedev": "rollup -c -w",
     "festart": "sirv frontend/public",
-    "prestart": "babel ./src --out-dir build",
-    "start": "npm-run-all --parallel startdev fedev",
-    "startdev": "nodemon --exec babel-node ./src/bin/www",
+
     "lint": "./node_modules/.bin/eslint ./src",
     "pretty": "prettier --write '**/*.{js,json}' '!node_modules/**'",
     "postpretty": "npm run lint --fix"

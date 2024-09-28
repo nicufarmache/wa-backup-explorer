@@ -1,5 +1,5 @@
-import Model from '../models/model';
-import { contacts } from '../models/contacts';
+import Model from '../models/model.js';
+import { contacts } from '../models/contacts.js';
 
 const chatsModel = new Model(`
   chat_view

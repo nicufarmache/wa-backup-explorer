@@ -1,0 +1,11 @@
+services:
+  papers:
+    image: nicufrm/wabackupexplorer
+    container_name: wabackupexplorer
+    restart: always
+    ports:
+      - 3000:3000
+    volumes:
+      - ./Key:/usr/src/app/Key
+      - ./Files:/usr/src/app/Files
+      - ./WhatsApp:/usr/src/app/Files/WhatsApp

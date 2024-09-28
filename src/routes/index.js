@@ -4,7 +4,7 @@ import {
   messagesPage,
   chatsPage,
   contactsPage,
-} from '../controllers';
+} from '../controllers/index.js';
 
 const indexRouter = express.Router();
 

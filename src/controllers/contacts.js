@@ -1,4 +1,4 @@
-import { contacts } from '../models/contacts';
+import { contacts } from '../models/contacts.js';
 
 export const contactsPage = (req, res) => {
   res.status(200).json({
