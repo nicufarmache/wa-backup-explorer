@@ -11,24 +11,16 @@
   *  `contacts.csv` from https://contacts.google.com/ (export as Google CSV)
 1. ~~Run `node decrypt.js`~~ Use https://github.com/ElDavoo/wa-crypt-tools to decrypt the the database 
   * `wadecrypt -v Key/key Files/WhatsApp/Databases/msgstore.db.crypt14 Files/msgstore.db`
+  or
+  * `wadecrypt -v Key/encrypted_backup.key Files/WhatsApp/Databases/msgstore.db.crypt15 Files/msgstore.db`
 1. Run `npm start`
 1. Go to http://localhost:3000/fe/
 
 ### How to extract key
 
-#### Option 1: Noxplayer
+#### Option 1: Generate from E2E encription key
 
-1. Install noxplayer (https://www.bignox.com/)
-1. Run and enable root in settings
-1. Log in with Google account
-1. Install Whatsapp
-1. Restore backup
-1. Open Amaze file manager
-1. Go to `/data/data/com.whatsapp/files/`
-1. Copy the file named `key` (the file is created after the "Restoring messages" phase is done)
-1. Paste file in `/mnt/shared/`
-1. File will be available on host in `/Users/<user>/Library/Application Support/NoxAppPlayer/Nox_share/` (On Mac)
-1. Close noxplayer and reactivate WhatsApp on phone
+1. run `wacreatekey -v --hex ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff`
 
 #### Option 2: Android Studio
 
@@ -62,6 +54,20 @@
       * key is in current directory now
 1. Stop emulator
 1. (log back in to phone now)
+
+#### Option 3: Noxplayer
+
+1. Install noxplayer (https://www.bignox.com/)
+1. Run and enable root in settings
+1. Log in with Google account
+1. Install Whatsapp
+1. Restore backup
+1. Open Amaze file manager
+1. Go to `/data/data/com.whatsapp/files/`
+1. Copy the file named `key` (the file is created after the "Restoring messages" phase is done)
+1. Paste file in `/mnt/shared/`
+1. File will be available on host in `/Users/<user>/Library/Application Support/NoxAppPlayer/Nox_share/` (On Mac)
+1. Close noxplayer and reactivate WhatsApp on phone
 
 
 ### How to copy WhatsApp folder from phone if it contains to many files

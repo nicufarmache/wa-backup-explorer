@@ -13,7 +13,7 @@
       chatList = response.data.chats.map(dbLine => {
         const isChat = dbLine.subject !== null;
         const date = new Date(dbLine.sort_timestamp);
-        let name = '+' + dbLine.raw_string_jid.split('@')[0];
+        let name = '+' + dbLine.raw_string.split('@')[0];
 
         if (isChat) {
           name = dbLine.subject;
