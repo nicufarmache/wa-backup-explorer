@@ -68,7 +68,7 @@
             </Graphic>
             <Text>
               <PrimaryText>{item.name}</PrimaryText>
-              <SecondaryText>{item.lastMessage} {itemIndex}</SecondaryText>
+              <SecondaryText>{item.lastMessage}</SecondaryText>
             </Text>
             <Meta class="material-icons">info</Meta>
           </Item>
