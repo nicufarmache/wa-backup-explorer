@@ -8,6 +8,7 @@
     "start": "node ./src/bin/www",
     "febuild": "rollup -c",
     "docker-build": "docker buildx build --platform=linux/amd64,linux/arm64 . -t nicufrm/wabackupexplorer",
+    "docker-push": "docker push nicufrm/wabackupexplorer",
 
     "dev": "npm-run-all --parallel bedev fedev",
     "bedev": "nodemon ./src/bin/www",
