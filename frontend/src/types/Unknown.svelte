@@ -5,7 +5,7 @@
 </script>
 
 <div class="unknown">
-    Unknown type {messageData.media_wa_type}
+    Unknown type {messageData.mmessage_type}
    <Time messageData={messageData}/>
 </div>
 
