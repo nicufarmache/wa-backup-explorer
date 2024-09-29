@@ -15,7 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use('/v1', indexRouter);
 app.use('/fe', express.static(path.join(__dirname, '../frontend/public')));
-app.use('/files', express.static(path.join(__dirname, '../Files')));
+app.use('/files/WhatsApp/Media', express.static(path.join(__dirname, '../Files/WhatsApp/Media')));
 app.get('/', (req, res) => res.redirect('/fe'));
 
 export default app;
