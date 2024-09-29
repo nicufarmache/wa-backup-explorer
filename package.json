@@ -13,11 +13,7 @@
     "dev": "npm-run-all --parallel bedev fedev",
     "bedev": "nodemon ./src/bin/www",
     "fedev": "rollup -c -w",
-    "festart": "sirv frontend/public",
-
-    "lint": "./node_modules/.bin/eslint ./src",
-    "pretty": "prettier --write '**/*.{js,json}' '!node_modules/**'",
-    "postpretty": "npm run lint --fix"
+    "festart": "sirv frontend/public"
   },
   "repository": {
     "type": "git",
