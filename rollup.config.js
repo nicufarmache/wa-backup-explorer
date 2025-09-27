@@ -63,6 +63,7 @@ export default {
       minimize: true,
       use: [
         [ 'sass', {
+          quietDeps: true,
           includePaths: [
             './frontend/theme',
             './node_modules'
