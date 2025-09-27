@@ -5,10 +5,14 @@ const messagesModel = new Model(`
   LEFT JOIN message_media ON message_media.message_row_id = message._id
   LEFT JOIN message_thumbnail ON message_thumbnail.message_row_id = message._id
   LEFT JOIN jid ON jid._id = message.sender_jid_row_id
+  LEFT JOIN jid_map ON jid_map.lid_row_id = message.sender_jid_row_id
+  LEFT JOIN jid as jid2 ON jid2._id = jid_map.jid_row_id
   LEFT JOIN message_system ON message_system.message_row_id = message._id
   LEFT JOIN message_quoted ON message_quoted.message_row_id = message._id
   LEFT JOIN message_quoted_media ON message_quoted_media.message_row_id = message._id
   LEFT JOIN jid AS jid_quoted ON jid_quoted._id = message_quoted.sender_jid_row_id
+  LEFT JOIN jid_map AS jid_map_quoted ON jid_map_quoted.lid_row_id = message_quoted.sender_jid_row_id
+  LEFT JOIN jid as jid2_quoted ON jid2_quoted._id = jid_map_quoted.jid_row_id
 
 `);
 
@@ -53,10 +57,12 @@ export const messagesPage = (req, res) => {
     message_quoted_media.thumbnail AS quoted_thumbnail,
 
     jid_quoted.user as quoted_user,
+	  jid2_quoted.user as quoted_user2,
 
     message_system.action_type,
 
-    jid.user
+    jid.user,
+	  jid2.user as user2
 
   `, `
     WHERE message.chat_row_id='${req.params.id}'
@@ -87,6 +93,18 @@ export const messagesPage = (req, res) => {
     if (newLine?.thumbnail) {
       newLine.thumbnail = newLine?.thumbnail.toString('base64');
     }
+
+    if (newLine?.user2) {
+      newLine.user = newLine?.user2;
+    }
+
+    delete newLine?.user2;
+
+    if (newLine?.quoted?.user2) {
+      newLine.quoted.user = newLine?.quoted?.user2;
+    }
+
+    delete newLine?.quoted?.user2;
 
     return newLine;
   });
