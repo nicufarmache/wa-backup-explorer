@@ -27,6 +27,7 @@ FROM node:${NODE_VERSION}-alpine
 WORKDIR /usr/src/app
 
 # Install wa-crypt-tools
+RUN apk add --update git
 RUN apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
 RUN apk add --update py3-pip
 RUN apk add --update pipx
