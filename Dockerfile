@@ -1,6 +1,6 @@
 ARG NODE_VERSION=20.17.0
 
-FROM node:${NODE_VERSION}-alpine AS BUILD_IMAGE
+FROM node:${NODE_VERSION}-alpine AS build_image
 
 # ENV NODE_ENV production
 
@@ -35,7 +35,7 @@ RUN apk add --update pipx
 RUN pipx install git+https://github.com/ElDavoo/wa-crypt-tools.git@e2fe32fde00a556155697a7f05eae3b5dd2dc079
 
 # copy from build image
-COPY --from=BUILD_IMAGE /usr/src/app/ ./
+COPY --from=build_image /usr/src/app/ ./
 
 EXPOSE 3000
 
