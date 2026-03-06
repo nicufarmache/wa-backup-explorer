@@ -30,7 +30,8 @@ WORKDIR /usr/src/app
 RUN apk add --update --no-cache python3 && ln -sf python3 /usr/bin/python
 RUN apk add --update py3-pip
 RUN apk add --update pipx
-RUN pipx install wa-crypt-tools
+# Install version with working -nm argument
+RUN pipx install git+https://github.com/ElDavoo/wa-crypt-tools.git@e2fe32fde00a556155697a7f05eae3b5dd2dc079
 
 # copy from build image
 COPY --from=BUILD_IMAGE /usr/src/app/ ./
