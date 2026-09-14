@@ -24,6 +24,27 @@ class Contacts {
           } else {
             console.log('parsed contacts file:');
             const header = output.shift();
+
+            const nameIndexes = {
+              'Name': header.indexOf('Name'),
+              'First Name': header.indexOf('First Name'),
+              'Middle Name': header.indexOf('Middle Name'),
+              'Last Name': header.indexOf('Last Name'),
+            }
+
+            const getName = (line) => {
+              if (nameIndexes['Name'] !== -1) {
+                return line[nameIndexes['Name']];
+              } else if (nameIndexes['First Name'] !== -1 && nameIndexes['Last Name'] !== -1 && nameIndexes['Middle Name'] !== -1) {
+                return [line[nameIndexes['First Name']], line[nameIndexes['Middle Name']], line[nameIndexes['Last Name']]]
+                  .map(name => name.trim())
+                  .filter(name => name !== '')
+                  .join(' ');
+              } else {
+                return '';
+              }
+            }
+
             const phonesIndexes = header
               .map((value, index) => 
                 (['Phone 1 - Value',
@@ -34,12 +55,12 @@ class Contacts {
               .filter((value) => value !== 0);
             console.log('found phones indexes');
             console.log(phonesIndexes);
-            
+
             const arranged = output
               .map(line => {
                 const phoneString = `${phonesIndexes.map(index => line[index]).join(':')}`.replace(/[^\d+:]/g, '');
                 return {
-                  name: line[0],
+                  name: getName(line),
                   phones: phoneString
                     .split(':')
                     .map(phone => phone.replace(/^0+/, ''))
