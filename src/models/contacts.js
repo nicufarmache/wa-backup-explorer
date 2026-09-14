@@ -22,10 +22,22 @@ class Contacts {
             this.error = 'contacts-parse-failed';
             this.doCallback();
           } else {
-            output.shift();
+            console.log('parsed contacts file:');
+            const header = output.shift();
+            const phonesIndexes = header
+              .map((value, index) => 
+                (['Phone 1 - Value',
+                  'Phone 2 - Value',
+                  'Phone 3 - Value',
+                  'Phone 4 - Value'
+                ].includes(value) ? index : 0))
+              .filter((value) => value !== 0);
+            console.log('found phones indexes');
+            console.log(phonesIndexes);
+            
             const arranged = output
               .map(line => {
-                const phoneString = `${line[40]}:${line[42]}:${line[44]}:${line[46]}`.replace(/[^\d+:]/g, '');
+                const phoneString = `${phonesIndexes.map(index => line[index]).join(':')}`.replace(/[^\d+:]/g, '');
                 return {
                   name: line[0],
                   phones: phoneString
