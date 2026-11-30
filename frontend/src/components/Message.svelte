@@ -14,6 +14,7 @@
   import Video from '../types/Video.svelte';
   import Gif from '../types/Gif.svelte';
   import Sticker from '../types/Sticker.svelte';
+  import FileMsg from '../types/File.svelte';
 
   let { messageData, isChat }: { messageData: MessageData; isChat: boolean } = $props();
 </script>
@@ -40,6 +41,8 @@
     <Video {messageData} />
   {:else if messageData.message_type === TYPE.GIF}
     <Gif {messageData} />
+  {:else if messageData.message_type === TYPE.FILE}
+    <FileMsg {messageData} />
   {:else if messageData.message_type === TYPE.STICKER}
     <span></span>
   {:else if messageData.message_type === TYPE.DELETED}

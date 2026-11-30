@@ -1,105 +1,142 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import type { ApiChat, ChatItem } from '../types';
+  import { appState, selectChat } from '../state.svelte';
+  import { formatCount } from '../utils/messages';
 
-  let { selectedChat = $bindable<ChatItem | null>(null) }: { selectedChat?: ChatItem | null } =
-    $props();
+  let filterText = $state('');
+  let filterTab = $state<'all' | 'groups' | 'direct' | 'archived'>('all');
+  let sortBy = $state<'recent' | 'count'>('recent');
 
-  let chatList = $state<ChatItem[] | null>(null);
-
-  const onSelect = (index: number) => {
-    if (!chatList || !chatList[index]) return;
-    selectedChat = chatList[index];
-  };
-
-  onMount(async () => {
-    try {
-      const response = await fetch('/v1/chats');
-      const data: { chats: ApiChat[] } = await response.json();
-      chatList = data.chats.map((dbLine) => {
-        const isChat = dbLine.subject !== null;
-        const date = new Date(dbLine.sort_timestamp);
-        let name = '+' + (dbLine.user?.split('@')[0] ?? '');
-
-        if (isChat && dbLine.subject) {
-          name = dbLine.subject;
-        } else if (dbLine.contact) {
-          name = dbLine.contact.name;
-        }
-
-        return {
-          id: dbLine._id,
-          isChat,
-          name,
-          lastMessage: date.toLocaleString(),
-          disabled: false,
-        };
-      });
-      if (chatList.length > 0) {
-        onSelect(0);
+  const filteredChats = $derived.by(() => {
+    const q = filterText.trim().toLowerCase();
+    const list = appState.chats.filter((chat) => {
+      if (filterTab === 'groups' && !chat.isChat) return false;
+      if (filterTab === 'direct' && chat.isChat) return false;
+      if (filterTab === 'archived' && !chat.archived) return false;
+      if (q && !chat.name.toLowerCase().includes(q) && !chat.lastMessagePreview.toLowerCase().includes(q)) {
+        return false;
       }
-    } catch (error) {
-      console.error(error);
+      return true;
+    });
+
+    if (sortBy === 'count') {
+      return [...list].sort((a, b) => b.messageCount - a.messageCount);
     }
+    return list;
   });
 </script>
 
-<section
-  class="flex h-screen w-[43%] min-w-[300px] shrink-0 flex-col border-r border-black/10 bg-surface"
+<aside
+  class="flex h-screen w-[300px] shrink-0 flex-col border-r border-black/10 bg-wa-sidebar dark:border-white/10 dark:bg-wa-sidebar-dark"
 >
-  <header class="flex h-16 shrink-0 items-center justify-between bg-primary px-3 text-white shadow-sm">
-    <div class="flex min-w-0 items-center gap-2">
+  <!-- Sidebar Header -->
+  <div class="flex h-14 shrink-0 items-center justify-between px-4">
+    <h1 class="text-lg font-semibold tracking-tight text-[#111b21] dark:text-[#e9edef]">Chats</h1>
+    <div class="flex items-center gap-1">
       <button
         type="button"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10"
-        aria-label="Menu"
+        onclick={() => (sortBy = sortBy === 'recent' ? 'count' : 'recent')}
+        title={sortBy === 'recent' ? 'Sorted by recent — click to sort by message count' : 'Sorted by message count — click to sort by recent'}
+        class="flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-black/60 hover:bg-black/5 dark:text-white/60 dark:hover:bg-white/10"
       >
-        <span class="material-icons">menu</span>
-      </button>
-      <h1 class="truncate text-xl font-medium tracking-tight">WhatsApp Backup Explorer</h1>
-    </div>
-    <div class="flex shrink-0 items-center">
-      <button
-        type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10"
-        aria-label="Download"
-      >
-        <span class="material-icons">file_download</span>
+        <span class="material-icons !text-[15px]">sort</span>
+        <span>{sortBy === 'recent' ? 'Recent' : 'Most msgs'}</span>
       </button>
     </div>
-  </header>
+  </div>
 
-  {#if chatList}
-    <div class="flex-1 overflow-y-auto">
-      <ul class="m-0 list-none py-2">
-        {#each chatList as item, itemIndex (item.id)}
-          {@const isSelected = selectedChat?.id === item.id}
+  <!-- Search + Filter Chips -->
+  <div class="space-y-2 border-b border-black/8 px-3 pb-2.5 dark:border-white/10">
+    <div class="flex items-center gap-2 rounded-lg bg-[#f0f2f5] px-2.5 py-1.5 dark:bg-[#202c33]">
+      <span class="material-icons !text-[18px] text-black/45 dark:text-white/45">search</span>
+      <input
+        type="text"
+        bind:value={filterText}
+        placeholder="Filter chats..."
+        class="w-full bg-transparent text-xs text-[#111b21] outline-none placeholder:text-black/45 dark:text-[#e9edef] dark:placeholder:text-white/45"
+      />
+      {#if filterText}
+        <button
+          type="button"
+          onclick={() => (filterText = '')}
+          class="cursor-pointer text-black/45 hover:text-black/80 dark:text-white/45 dark:hover:text-white"
+          aria-label="Clear filter"
+        >
+          <span class="material-icons !text-[16px]">close</span>
+        </button>
+      {/if}
+    </div>
+
+    <div class="flex gap-1.5 text-[11px]">
+      {#each [
+        { id: 'all', label: 'All' },
+        { id: 'groups', label: 'Groups' },
+        { id: 'direct', label: 'Direct' },
+        { id: 'archived', label: 'Archived' },
+      ] as tab (tab.id)}
+        <button
+          type="button"
+          onclick={() => (filterTab = tab.id as typeof filterTab)}
+          class="cursor-pointer rounded-full px-2.5 py-0.5 font-medium transition-colors {filterTab ===
+          tab.id
+            ? 'bg-wa-accent/15 text-wa-accent dark:bg-wa-accent-dark/20 dark:text-wa-accent-dark'
+            : 'bg-[#f0f2f5] text-black/60 hover:bg-black/8 dark:bg-[#202c33] dark:text-white/60 dark:hover:bg-white/10'}"
+        >
+          {tab.label}
+        </button>
+      {/each}
+    </div>
+  </div>
+
+  <!-- Chat List -->
+  <div class="flex-1 overflow-y-auto">
+    {#if filteredChats.length === 0}
+      <div class="px-4 py-8 text-center text-xs text-black/50 dark:text-white/50">
+        No chats match your filter.
+      </div>
+    {:else}
+      <ul class="m-0 list-none p-0">
+        {#each filteredChats as item (item.id)}
+          {@const isSelected = appState.selectedChatId === item.id}
           <li>
             <button
               type="button"
-              onclick={() => onSelect(itemIndex)}
-              disabled={item.disabled}
-              class="flex w-full cursor-pointer items-center gap-4 px-4 py-2.5 text-left transition-colors hover:bg-black/5 disabled:pointer-events-none disabled:opacity-50 {isSelected
-                ? 'bg-primary/12 text-primary'
-                : 'text-black/87'}"
+              onclick={() => selectChat(item.id)}
+              class="flex w-full cursor-pointer items-center gap-3 border-b border-black/5 px-3 py-2.5 text-left transition-colors dark:border-white/5 {isSelected
+                ? 'bg-[#f0f2f5] dark:bg-[#2a3942]'
+                : 'hover:bg-[#f5f6f6] dark:hover:bg-[#202c33]'}"
             >
               <span
-                class="h-10 w-10 shrink-0"
-                style="fill: hsl({(itemIndex * 97) % 360}, 60%, 70%);"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                style:background-color={item.color}
               >
-                <svg width="100%" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="50" r="50" />
-                </svg>
+                {item.initials}
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate text-base leading-snug font-normal">{item.name}</span>
-                <span class="truncate text-sm leading-snug text-black/54">{item.lastMessage}</span>
+                <span class="flex items-center justify-between gap-2">
+                  <span class="truncate text-[13.5px] font-medium text-[#111b21] dark:text-[#e9edef]">
+                    {item.name}
+                  </span>
+                  <span class="shrink-0 text-[10.5px] text-black/50 dark:text-white/50">
+                    {item.lastMessageTime}
+                  </span>
+                </span>
+                <span class="mt-0.5 flex items-center justify-between gap-2">
+                  <span class="truncate text-xs text-black/55 dark:text-white/55">
+                    {item.lastMessagePreview || 'No messages'}
+                  </span>
+                  {#if item.messageCount > 0}
+                    <span
+                      class="shrink-0 rounded-full bg-black/5 px-1.5 py-0.5 text-[10px] font-medium text-black/55 dark:bg-white/10 dark:text-white/55"
+                    >
+                      {formatCount(item.messageCount)}
+                    </span>
+                  {/if}
+                </span>
               </span>
-              <span class="material-icons shrink-0 text-black/38">info</span>
             </button>
           </li>
         {/each}
       </ul>
-    </div>
-  {/if}
-</section>
+    {/if}
+  </div>
+</aside>
