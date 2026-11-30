@@ -1,28 +1,15 @@
-<script>
+<script lang="ts">
   import Caption from '../components/Caption.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="sticker">
-  <img class="sticker__image" src="/files/WhatsApp/{messageData.file_path}" alt="{messageData.media_caption}">
-  <Caption messageData={messageData} withBubble={true}/>
+<div class="relative p-1 text-[0.9em] break-words">
+  <img
+    class="block h-[250px] w-full min-w-[13vw] rounded object-cover"
+    src="/files/WhatsApp/{messageData.file_path}"
+    alt={messageData.media_caption ?? 'Sticker'}
+  />
+  <Caption {messageData} withBubble={true} />
 </div>
-
-<style>
-  .sticker {
-    padding: 4px 4px;
-    font-size: 0.9em;
-    word-break: break-word;
-    position: relative;
-  }
-
-  .sticker__image {
-    width: 100%;
-    min-width: 13vw;
-    height: 250px;
-    display: block;
-    border-radius: 4px;
-    object-fit: cover;
-  }
-</style>

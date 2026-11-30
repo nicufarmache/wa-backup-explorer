@@ -1,105 +1,92 @@
-<script>
-  import { afterUpdate } from 'svelte';
-  import TopAppBar, {Row, Section, Title} from '@smui/top-app-bar';
-  import List from '@smui/list';
-  import SvelteInfiniteScroll from "svelte-infinite-scroll";
-  import axios from 'axios';
-  import { processMessages } from '../utils/messages'
-  import { contacts } from '../stores';
-
+<script lang="ts">
+  import { tick, untrack } from 'svelte';
+  import { processMessages } from '../utils/messages';
+  import { appState } from '../state.svelte';
   import Message from '../components/Message.svelte';
+  import type { ApiMessage, ChatItem, MessageData } from '../types';
 
-  export let selectedChat;
+  let { selectedChat }: { selectedChat: ChatItem | null } = $props();
 
-  let messageList = [];
-  let chatName = '';
-  let limit;
-  let limitStep = 100;
+  let messageList = $state<MessageData[]>([]);
+  let chatName = $state('');
+  let limit = 0;
+  const limitStep = 100;
   let hasMore = false;
-  let firstTime = false;
-  let shouldScrollToBottom = false;
-  let shouldKeepScrollPosition = false;
-  let previousScrollHeight;
-  let previousScrollTop;
-  let containerEl;
+  let isLoading = false;
+  let containerEl = $state<HTMLDivElement | null>(null);
 
-
-  const loadMore = () => {
+  const loadMore = async (chat: ChatItem, isFirst: boolean) => {
+    if (isLoading) return;
+    isLoading = true;
     hasMore = false;
 
-    if(firstTime) {
-      limit = limitStep;
-    } else {
-      limit += limitStep;
-    }
+    limit = isFirst ? limitStep : limit + limitStep;
+    chatName = chat.name;
 
-    chatName = selectedChat.name;
-    axios.get(`/v1/messages/${selectedChat.id}/0/${limit}`)
-      .then(function (response) {
-        messageList = processMessages(response.data.messages, $contacts);
-        shouldScrollToBottom = firstTime
-        shouldKeepScrollPosition = !firstTime
-        previousScrollHeight = containerEl.scrollHeight;
-        previousScrollTop = containerEl.scrollTop;
-        firstTime = false;
-        hasMore = true;
-      })
-      .catch(function (error) {
-        console.log(error);
-      })
-  }
+    const previousScrollHeight = containerEl?.scrollHeight ?? 0;
+    const previousScrollTop = containerEl?.scrollTop ?? 0;
 
-  $: {
-    if(selectedChat){
-      firstTime = true;
-      loadMore();
-    }
-  }
+    try {
+      const response = await fetch(`/v1/messages/${chat.id}/0/${limit}`);
+      const data: { messages: ApiMessage[] } = await response.json();
 
-  afterUpdate(() => {
-    if (shouldScrollToBottom) {
-      containerEl.scrollTo(0, containerEl.scrollHeight);
-      shouldScrollToBottom = false;
+      // Ignore stale responses if the user switched chats while fetching
+      if (selectedChat?.id !== chat.id) return;
+
+      messageList = processMessages(data.messages, appState.contacts ?? []);
+      hasMore = data.messages.length >= limit;
+
+      await tick();
+      if (containerEl) {
+        if (isFirst) {
+          containerEl.scrollTo(0, containerEl.scrollHeight);
+        } else {
+          containerEl.scrollTo(
+            0,
+            containerEl.scrollHeight - previousScrollHeight + previousScrollTop,
+          );
+        }
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      isLoading = false;
     }
-    if(shouldKeepScrollPosition) {
-      containerEl.scrollTo(0, containerEl.scrollHeight - previousScrollHeight + previousScrollTop);
-      shouldKeepScrollPosition = false
+  };
+
+  const handleScroll = () => {
+    if (!containerEl || !selectedChat || !hasMore || isLoading) return;
+    if (containerEl.scrollTop <= 100) {
+      loadMore(selectedChat, false);
+    }
+  };
+
+  $effect(() => {
+    const chat = selectedChat;
+    if (chat) {
+      untrack(() => {
+        loadMore(chat, true);
+      });
     }
   });
-
 </script>
 
-<section class="messages">
-  <TopAppBar variant="static" color='primary'>
-    <Row>
-      <Section>
-        <Title>{chatName}</Title>
-      </Section>
-    </Row>
-  </TopAppBar>
+<section class="chat-wallpaper flex h-screen flex-1 flex-col overflow-hidden">
+  <header class="flex h-16 shrink-0 items-center bg-primary px-4 text-white shadow-sm">
+    <h2 class="truncate text-xl font-medium tracking-tight">{chatName}</h2>
+  </header>
+
   {#if selectedChat}
-    <div class="messages__list" bind:this={containerEl}>
-      <List>
-        {#each messageList as item, itemIndex}
-          <Message isChat={selectedChat.isChat} messageData={item}></Message>
+    <div
+      class="flex-1 overflow-y-auto py-2"
+      bind:this={containerEl}
+      onscroll={handleScroll}
+    >
+      <ul class="m-0 list-none p-0">
+        {#each messageList as item (item._id)}
+          <Message isChat={selectedChat.isChat} messageData={item} />
         {/each}
-      </List>
-      <SvelteInfiniteScroll threshold={100} on:loadMore={loadMore} reverse={true} hasMore={hasMore} />
+      </ul>
     </div>
   {/if}
-
 </section>
-
-<style>
-  .messages {
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    background-color: #e8e0ca;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='35' viewBox='0 0 800 800'%3E%3Cg fill='none' stroke='%23DBDBDB' stroke-width='18.9'%3E%3Cpath d='M769 229L1037 260.9M927 880L731 737 520 660 309 538 40 599 295 764 126.5 879.5 40 599-197 493 102 382-31 229 126.5 79.5-69-63'/%3E%3Cpath d='M-31 229L237 261 390 382 603 493 308.5 537.5 101.5 381.5M370 905L295 764'/%3E%3Cpath d='M520 660L578 842 731 737 840 599 603 493 520 660 295 764 309 538 390 382 539 269 769 229 577.5 41.5 370 105 295 -36 126.5 79.5 237 261 102 382 40 599 -69 737 127 880'/%3E%3Cpath d='M520-140L578.5 42.5 731-63M603 493L539 269 237 261 370 105M902 382L539 269M390 382L102 382'/%3E%3Cpath d='M-222 42L126.5 79.5 370 105 539 269 577.5 41.5 927 80 769 229 902 382 603 493 731 737M295-36L577.5 41.5M578 842L295 764M40-201L127 80M102 382L-261 269'/%3E%3C/g%3E%3Cg fill='%23E1E1E1'%3E%3Ccircle cx='769' cy='229' r='25'/%3E%3Ccircle cx='539' cy='269' r='25'/%3E%3Ccircle cx='603' cy='493' r='25'/%3E%3Ccircle cx='731' cy='737' r='25'/%3E%3Ccircle cx='520' cy='660' r='25'/%3E%3Ccircle cx='309' cy='538' r='25'/%3E%3Ccircle cx='295' cy='764' r='25'/%3E%3Ccircle cx='40' cy='599' r='25'/%3E%3Ccircle cx='102' cy='382' r='25'/%3E%3Ccircle cx='127' cy='80' r='25'/%3E%3Ccircle cx='370' cy='105' r='25'/%3E%3Ccircle cx='578' cy='42' r='25'/%3E%3Ccircle cx='237' cy='261' r='25'/%3E%3Ccircle cx='390' cy='382' r='25'/%3E%3C/g%3E%3C/svg%3E");
-  }
-  .messages__list{
-    overflow: auto;
-  }
-</style>

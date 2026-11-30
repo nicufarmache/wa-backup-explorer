@@ -1,30 +1,17 @@
-<script>
+<script lang="ts">
   import Caption from '../components/Caption.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="image">
-  <a href="/files/WhatsApp/{messageData.file_path}" target="_blank">
-    <img class="image__image" src="/files/WhatsApp/{messageData.file_path}" alt="{messageData.media_caption}">
+<div class="relative p-1 text-[0.9em] break-words">
+  <a href="/files/WhatsApp/{messageData.file_path}" target="_blank" rel="noreferrer">
+    <img
+      class="block h-[400px] w-full min-w-[13vw] rounded object-cover"
+      src="/files/WhatsApp/{messageData.file_path}"
+      alt={messageData.media_caption ?? messageData.text_data ?? 'Image'}
+    />
   </a>
-  <Caption messageData={messageData} />
+  <Caption {messageData} />
 </div>
-
-<style>
-  .image {
-    padding: 4px 4px;
-    font-size: 0.9em;
-    word-break: break-word;
-    position: relative;
-  }
-
-  .image__image {
-    width: 100%;
-    min-width: 13vw;
-    height: 400px;
-    display: block;
-    border-radius: 4px;
-    object-fit: cover;
-  }
-</style>

@@ -1,31 +1,14 @@
-<script>
+<script lang="ts">
   import Caption from '../components/Caption.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="video">
-  <!-- svelte-ignore a11y-media-has-caption -->
-  <video class="video__video" controls width="100%">
-    <source src="/files/WhatsApp/{messageData.file_path}">
+<div class="relative p-1 text-[0.9em] break-words">
+  <!-- svelte-ignore a11y_media_has_caption -->
+  <video class="block h-[400px] w-auto min-w-[13vw] max-w-full rounded bg-black" controls>
+    <source src="/files/WhatsApp/{messageData.file_path}" />
   </video>
-  <Caption messageData={messageData} />
+  <Caption {messageData} />
 </div>
-
-<style>
-  .video {
-    padding: 4px 4px;
-    font-size: 0.9em;
-    word-break: break-word;
-    position: relative;
-  }
-  .video__video {
-    width: auto;
-    min-width: 13vw;
-    max-width: 100%;
-    height: 400px;
-    display: block;
-    border-radius: 4px;
-    background: #000;
-  }
-</style>

@@ -1,27 +1,24 @@
-<script>
-  import axios from 'axios';
+<script lang="ts">
+  import { onMount } from 'svelte';
   import Chats from './Chats.svelte';
   import Messages from './Messages.svelte';
-  import { contacts } from '../stores.js';
+  import { appState } from '../state.svelte';
+  import type { ChatItem, Contact } from '../types';
 
-  let chat = null
-  let contactsValue = null;
+  let chat = $state<ChatItem | null>(null);
 
-  contacts.subscribe(value => {
-    contactsValue = value;
+  onMount(async () => {
+    try {
+      const response = await fetch('/v1/contacts');
+      const data: { contacts: Contact[] } = await response.json();
+      appState.contacts = data.contacts;
+    } catch (error) {
+      console.error(error);
+    }
   });
-
-  axios.get('/v1/contacts')
-    .then(function (response) {
-      contacts.set(response.data.contacts);
-    })
-    .catch(function (error) {
-      console.log(error);
-    })
-
 </script>
 
-{#if contactsValue}
-  <Chats bind:selectedChat={chat}/>
-  <Messages bind:selectedChat={chat}/>
+{#if appState.contacts}
+  <Chats bind:selectedChat={chat} />
+  <Messages selectedChat={chat} />
 {/if}

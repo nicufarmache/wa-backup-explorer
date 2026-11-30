@@ -1,5 +1,6 @@
-<script>
+<script lang="ts">
   import { TYPE } from '../consts';
+  import type { MessageData } from '../types';
   import Bubble from './Bubble.svelte';
   import Name from './Name.svelte';
   import Quote from './Quote.svelte';
@@ -14,43 +15,42 @@
   import Gif from '../types/Gif.svelte';
   import Sticker from '../types/Sticker.svelte';
 
-  export let messageData;
-  export let isChat;
-
+  let { messageData, isChat }: { messageData: MessageData; isChat: boolean } = $props();
 </script>
 
-<Bubble messageData={messageData}>
+<Bubble {messageData}>
   {#if isChat && !messageData.isSent && !messageData.isStatus && (messageData.isFirstFromUser || messageData.message_type !== TYPE.TEXT || messageData.hasQuote)}
     <Name color={messageData.color}>{messageData.name}</Name>
   {/if}
   {#if messageData.hasQuote}
-    <Quote messageData={messageData}></Quote>
+    <Quote {messageData} />
   {/if}
   {#if messageData.thumbnail}
-    <Thumbnail messageData={messageData} />
+    <Thumbnail {messageData} />
   {/if}
   {#if messageData.isStatus}
-    <Status messageData={messageData} />
+    <Status {messageData} />
   {:else if messageData.message_type === TYPE.TEXT}
-    <Text messageData={messageData} />
+    <Text {messageData} />
   {:else if messageData.message_type === TYPE.IMAGE}
-    <Image messageData={messageData} />
+    <Image {messageData} />
   {:else if messageData.message_type === TYPE.AUDIO}
-    <Audio messageData={messageData} />
+    <Audio {messageData} />
   {:else if messageData.message_type === TYPE.VIDEO}
-    <Video messageData={messageData} />
+    <Video {messageData} />
   {:else if messageData.message_type === TYPE.GIF}
-    <Gif messageData={messageData} />
+    <Gif {messageData} />
   {:else if messageData.message_type === TYPE.STICKER}
     <span></span>
   {:else if messageData.message_type === TYPE.DELETED}
-    <Deleted messageData={messageData} />
+    <Deleted {messageData} />
   {:else}
-    <Unknown messageData={messageData} />
+    <Unknown {messageData} />
   {/if}
-  <span slot="outside">
+
+  {#snippet outside()}
     {#if messageData.message_type === TYPE.STICKER}
-      <Sticker messageData={messageData} />
+      <Sticker {messageData} />
     {/if}
-  </span>
+  {/snippet}
 </Bubble>

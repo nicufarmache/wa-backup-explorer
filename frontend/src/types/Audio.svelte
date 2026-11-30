@@ -1,19 +1,12 @@
-<script>
+<script lang="ts">
   import AudioPlayer from '../components/AudioPlayer.svelte';
   import Caption from '../components/Caption.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="audio">
+<div class="p-1 text-[0.9em] break-words">
   <AudioPlayer src="/files/WhatsApp/{messageData.file_path}" />
-  <Caption messageData={messageData} forceText=true />
+  <Caption {messageData} forceText={true} />
 </div>
-
-<style>
-  .audio {
-    padding: 4px 4px;
-    font-size: 0.9em;
-    word-break: break-word;
-  }
-</style>

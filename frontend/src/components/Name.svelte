@@ -1,16 +1,9 @@
-<script>
-  export let color;
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  let { color, children }: { color?: string; children?: Snippet } = $props();
 </script>
 
-<div style="--name-color: {color}" class="name">
-  <slot></slot>
+<div style:color={color} class="px-2 pt-[3px] text-[0.8em] leading-[1.6]">
+  {@render children?.()}
 </div>
-
-<style>
-  .name {
-    padding: 3px 8px 0;
-    font-size: 0.8em;
-    line-height: 1.6;
-    color: var(--name-color);
-  }
-</style>

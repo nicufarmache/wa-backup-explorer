@@ -23,7 +23,7 @@ export const chatsPage = (req, res) => {
       console.log(newLine);
       if (newLine.subject === null) {
         const id = contacts.match(line.user2 ?? line.user?.split('@')?.[0] ?? null);
-        if (id) {
+        if (id !== null) {
           newLine.contact = {
             id,
             name: contacts.list[id].name,

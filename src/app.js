@@ -33,7 +33,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use('/v1', indexRouter);
-app.use('/fe', express.static(path.join(__dirname, '../frontend/public')));
+app.use('/fe', express.static(path.join(__dirname, '../frontend/dist')));
 app.use(
   '/files/WhatsApp/Media',
   createMediaProxy() || express.static(path.join(__dirname, '../Files/WhatsApp/Media')),

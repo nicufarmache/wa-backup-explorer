@@ -4,4 +4,4 @@ node_modules
 Files/
 Key/
 build/
-frontend/public/build/
+frontend/dist/

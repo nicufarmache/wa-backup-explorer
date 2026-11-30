@@ -1,34 +1,22 @@
-<script>
+<script lang="ts">
   import Caption from '../components/Caption.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="gif">
-  <!-- svelte-ignore a11y-media-has-caption -->
-  <video class="gif__video"
+<div class="relative p-1 text-[0.9em] break-words">
+  <!-- svelte-ignore a11y_media_has_caption -->
+  <video
+    class="block min-w-[13vw] max-w-full rounded object-cover"
     autoplay
-    loop="true"
-    width="messageData.width"
-    height="messageData.height">
-    <source src="/files/WhatsApp/{messageData.file_path}">
+    loop
+    muted
+    playsinline
+    width={messageData.width ?? undefined}
+    height={messageData.height ?? undefined}
+  >
+    <source src="/files/WhatsApp/{messageData.file_path}" />
   </video>
-  <Caption messageData={messageData} timePrefix="GIF"/>
+  <Caption {messageData} timePrefix="GIF" />
 </div>
-
-<style>
-  .gif {
-    padding: 4px 4px;
-    font-size: 0.9em;
-    word-break: break-word;
-    position: relative;
-  }
-
-  .gif__video {
-    max-width: 100%;
-    min-width: 13vw;
-    display: block;
-    border-radius: 4px;
-    object-fit: cover;
-  }
-</style>

@@ -1,26 +1,12 @@
-<script>
-  export let messageData;
+<script lang="ts">
+  import type { MessageData } from '../types';
+
+  let { messageData }: { messageData: MessageData } = $props();
 </script>
 
-<div class="deleted">This message was deleted<span class="deleted__time">{messageData.time}</span></div>
-
-<style>
-  .deleted {
-    padding: 4px 10px;
-    font-size: 0.9em;
-    word-break: break-word;
-    white-space: pre-line;
-    line-height: 1.2;
-    opacity: 0.5;
-    font-style: italic;
-  }
-  .deleted__time {
-    font-size: 0.7rem;
-    float: right;
-    margin-left: 30px;
-    opacity: 0.5;
-    line-height: 1;
-    margin-top: 0.7rem;
-    margin-bottom: 0.4rem;
-  }
-</style>
+<div class="px-2.5 py-1 text-[0.9em] leading-[1.2] break-words whitespace-pre-line italic opacity-50">
+  This message was deleted<span
+    class="float-right mt-[0.7rem] mb-[0.4rem] ml-[30px] text-[0.7rem] leading-none opacity-50"
+    >{messageData.time}</span
+  >
+</div>

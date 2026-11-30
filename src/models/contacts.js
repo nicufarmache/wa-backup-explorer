@@ -1,4 +1,4 @@
-import parse from 'csv-parse';
+import { parse } from 'csv-parse';
 import fs from 'fs';
 
 import { contactsFile } from '../settings.js';
@@ -90,12 +90,12 @@ class Contacts {
   }
 
   match(searchNumber) {
-    let index;
-    index = this.list
+    if (!searchNumber) return null;
+    let index = this.list
       .findIndex(contact => contact.phones.includes(searchNumber));
     if (index !== -1) return index;
     index = this.list
-      .findIndex(contact => contact.phones.findIndex(phone => searchNumber.endsWith(phone)));
+      .findIndex(contact => contact.phones.some(phone => searchNumber.endsWith(phone)));
     if (index !== -1) return index;
     return null;
   }

@@ -1,25 +1,28 @@
-<script>
+<script lang="ts">
   import Time from './Time.svelte';
+  import type { MessageData } from '../types';
 
-  export let messageData;
-  export let withBubble = false;
-  export let forceText = false;
-  export let timePrefix = null;
-
+  let {
+    messageData,
+    withBubble = false,
+    forceText = false,
+    timePrefix = null,
+  }: {
+    messageData: MessageData;
+    withBubble?: boolean;
+    forceText?: boolean;
+    timePrefix?: string | null;
+  } = $props();
 </script>
 
 {#if forceText || withBubble || messageData.text_data !== null}
-  <div class="caption">{messageData.text_data ?? ''}
-  &nbsp;
-  <Time messageData={messageData} prefix={timePrefix} withBubble={withBubble}/></div>
+  <div class="mt-0.5 px-1 leading-[1.2]">
+    {messageData.text_data ?? ''}&nbsp;<Time
+      {messageData}
+      prefix={timePrefix}
+      {withBubble}
+    />
+  </div>
 {:else}
-  <Time messageData={messageData} isOverlay={true} prefix={timePrefix} />
+  <Time {messageData} isOverlay={true} prefix={timePrefix} />
 {/if}
-
-<style>
-  .caption {
-    padding: 0 4px;
-    margin-top: 2px;
-    line-height: 1.2;
-  }
-</style>

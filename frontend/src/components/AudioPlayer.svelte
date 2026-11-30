@@ -1,14 +1,6 @@
-<script>
-  export let src;
+<script lang="ts">
+  let { src }: { src: string } = $props();
 </script>
 
-<!-- svelte-ignore a11y-media-has-caption -->
-<audio class="audioplayer__audio" controls src={src}></audio>
-
-<style>
-  .audioplayer__audio {
-    width: 500px;
-    max-width: 100%;
-    display: block;
-  }
-</style>
+<!-- svelte-ignore a11y_media_has_caption -->
+<audio class="block w-[500px] max-w-full" controls {src}></audio>

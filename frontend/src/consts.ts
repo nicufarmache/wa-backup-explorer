@@ -12,12 +12,7 @@ export const TYPE = {
   DELETED: 15,
   LIVE_LOCATION: 16,
   STICKER: 20,
-};
-
-// export const TYPE = Object.keys(TYPE_INT).reduce((acc, key) => {
-//   acc[key] = `${TYPE_INT[key]}`;
-//   return acc;
-// }, {});
+} as const;
 
 export const ACTION_TYPE = {
   CHANGE_STATUS: 11,
@@ -25,11 +20,11 @@ export const ACTION_TYPE = {
   ADDED_YOU: 12,
   CODE_CHANGED: 18,
   MESSAGES_ARE_ENCRYPTED: 67,
-};
+} as const;
 
 export const STATUS = {
   READ: 0,
   SERVER: 4,
   DEVICE: 5,
   CONTROL: 6,
-};
+} as const;

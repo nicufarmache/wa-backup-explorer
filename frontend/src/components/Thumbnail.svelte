@@ -1,23 +1,13 @@
-<script>
-  export let messageData;
-  let src = messageData.thumbnail && `data:image/jpeg;base64,${messageData.thumbnail}`;
+<script lang="ts">
+  import type { MessageData } from '../types';
+
+  let { messageData }: { messageData: MessageData } = $props();
+
+  const src = $derived(
+    messageData.thumbnail ? `data:image/jpeg;base64,${messageData.thumbnail}` : '',
+  );
 </script>
 
-<div class="thumbnail"><img class="thumbnail__img" src="{src}" alt="thumbnail"></div>
-
-<style>
-  .thumbnail {
-    display: flex;
-    height: 91px;
-    margin: 2px 4px;
-    border-radius: 8px;
-    background-color: rgba(128, 128, 128, 1);
-    line-height: 0;
-    overflow: hidden;
-  }
-  .thumbnail__img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-</style>
+<div class="mx-1 my-0.5 flex h-[91px] overflow-hidden rounded-lg bg-neutral-500 leading-none">
+  <img class="h-full w-full object-contain" {src} alt="thumbnail" />
+</div>
