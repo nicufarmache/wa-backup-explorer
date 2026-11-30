@@ -19,9 +19,9 @@ Then open **http://localhost:3000/fe/** in your browser.
 
 ## What's Included
 
-- **9 chats & ~1,000+ messages spanning 2023–2026**:
-  - Direct chats, multi-member group chats, archived chats, and an unsaved phone number (`+15550198842`)
-  - All supported message types: text, single-emoji jumbo messages, URLs with link preview thumbnails, `@mentions`, quoted replies (including cross-history quote jumps), images, playable videos, looping GIFs, voice notes, transparent stickers, downloadable documents (PDF, CSV, TXT), deleted messages, and system/control banners
+- **23 chats & ~5,000 messages spanning 2022–2026**:
+  - 11 direct chats, 12 multi-member group chats, 4 archived chats, and 2 unsaved phone numbers (`+15550194417`, `+15550198842`)
+  - All supported message types: natural multi-turn text bursts, single-emoji jumbo messages, URLs with link preview thumbnails, `@mentions`, ~960+ quoted replies (including quoted media and cross-history quote jumps), images, playable videos, looping GIFs, voice notes, transparent stickers, downloadable documents (PDF, CSV, TXT), deleted messages, and system/control banners
   - Starred messages across multiple chats
   - Full-year coverage for **On This Day** memories, **Timeline Scrubber**, **Calendar**, **Media Gallery**, **Stats**, and **Export** (Markdown / JSON / HTML)
 
