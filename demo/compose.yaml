@@ -1,0 +1,16 @@
+services:
+  wabackupexplorer:
+    image: nicufrm/wabackupexplorer
+    build:
+      context: ..
+    container_name: wabackupexplorer-demo
+    restart: unless-stopped
+    # Bypass dockerstartup.sh decryption since demo/Files/msgstore.db is already decrypted
+    entrypoint: ["npm", "run", "start"]
+    command: []
+    environment:
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./Files:/usr/src/app/Files:ro

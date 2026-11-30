@@ -1,7 +1,7 @@
 node_modules
 .DS_Store
 .env
-Files/
-Key/
+/Files/
+/Key/
 build/
 frontend/dist/
