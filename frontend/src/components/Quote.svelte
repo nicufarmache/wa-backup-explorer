@@ -9,29 +9,70 @@
   const icons: Record<number, string> = {
     [TYPE.IMAGE]: 'photo_camera',
     [TYPE.VIDEO]: 'videocam',
+    [TYPE.VIDEO_NOTE]: 'videocam',
     [TYPE.AUDIO]: 'mic',
     [TYPE.GIF]: 'gif',
     [TYPE.FILE]: 'insert_drive_file',
+    [TYPE.STICKER]: 'emoji_emotions',
+    [TYPE.LOCATION]: 'location_on',
+    [TYPE.LIVE_LOCATION]: 'share_location',
+    [TYPE.CONTACT]: 'person',
+    [TYPE.MULTI_CONTACT]: 'group',
+    [TYPE.POLL]: 'poll',
+    [TYPE.EVENT]: 'event',
+    [TYPE.VIEW_ONCE_IMAGE]: 'looks_one',
+    [TYPE.VIEW_ONCE_VIDEO]: 'looks_one',
+    [TYPE.VIEW_ONCE_AUDIO]: 'looks_one',
+    [TYPE.CALL]: 'call',
+    [TYPE.MISSED_CALL]: 'phone_missed',
+    [TYPE.CALL_LOG]: 'call',
   };
 
   const placeholders: Record<number, string> = {
     [TYPE.IMAGE]: 'Photo',
     [TYPE.VIDEO]: 'Video',
-    [TYPE.AUDIO]: 'Audio',
+    [TYPE.VIDEO_NOTE]: 'Video note',
+    [TYPE.AUDIO]: 'Voice message',
     [TYPE.GIF]: 'GIF',
     [TYPE.FILE]: 'Document',
+    [TYPE.STICKER]: 'Sticker',
+    [TYPE.LOCATION]: 'Location',
+    [TYPE.LIVE_LOCATION]: 'Live location',
+    [TYPE.CONTACT]: 'Contact',
+    [TYPE.MULTI_CONTACT]: 'Contacts',
+    [TYPE.POLL]: 'Poll',
+    [TYPE.EVENT]: 'Event',
+    [TYPE.VIEW_ONCE_IMAGE]: 'View-once photo',
+    [TYPE.VIEW_ONCE_VIDEO]: 'View-once video',
+    [TYPE.VIEW_ONCE_AUDIO]: 'View-once audio',
+    [TYPE.CALL]: 'Call',
+    [TYPE.MISSED_CALL]: 'Missed call',
+    [TYPE.CALL_LOG]: 'Call',
   };
 
   const quoted = $derived(messageData.quoted);
   const icon = $derived(quoted ? (icons[quoted.message_type] ?? null) : null);
-  const placeholder = $derived(quoted ? (placeholders[quoted.message_type] ?? null) : null);
+  const previewText = $derived.by(() => {
+    if (!quoted) return '';
+    return (
+      quoted.text_data ||
+      quoted.place_name ||
+      quoted.vcard_name ||
+      quoted.media_name ||
+      quoted.link_title ||
+      placeholders[quoted.message_type] ||
+      'Message'
+    );
+  });
   const name = $derived(quoted ? (quoted.from_me === 1 ? 'Me' : (quoted.name ?? '')) : '');
   const color = $derived(quoted?.color ?? '#008069');
   const src = $derived.by(() => {
     if (!quoted) return null;
     if (
       quoted.file_path &&
-      (quoted.message_type === TYPE.IMAGE || quoted.message_type === TYPE.GIF)
+      (quoted.message_type === TYPE.IMAGE ||
+        quoted.message_type === TYPE.GIF ||
+        quoted.message_type === TYPE.STICKER)
     ) {
       return `/files/WhatsApp/${quoted.file_path}`;
     }
@@ -47,7 +88,6 @@
       void (target as HTMLElement).offsetWidth;
       target.classList.add('bubble-animate');
     } else {
-      // Load the quoted message from history via backend!
       jumpToMessage({
         chatId: messageData.chat_row_id,
         keyId: quoted.key_id,
@@ -71,14 +111,14 @@
         {#if icon}
           <i class="material-icons mr-0.5 align-bottom !text-[14px] !leading-none">{icon}</i>
         {/if}
-        {quoted.text_data ?? placeholder}
+        {previewText}
       </div>
     </div>
     {#if src}
       <div class="relative w-[50px] shrink-0 overflow-hidden">
         <img
           class="absolute inset-0 h-full w-full object-cover"
-          alt={quoted.text_data ?? placeholder ?? ''}
+          alt={previewText}
           {src}
         />
       </div>

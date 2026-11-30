@@ -3,15 +3,24 @@
   import { formatCount } from '../utils/messages';
 
   let filterText = $state('');
-  let filterTab = $state<'all' | 'groups' | 'direct' | 'archived'>('all');
+  let filterTab = $state<'all' | 'groups' | 'direct' | 'channels' | 'archived' | 'hidden'>('all');
+  let selectedLabelId = $state<number | null>(null);
   let sortBy = $state<'recent' | 'count'>('recent');
 
   const filteredChats = $derived.by(() => {
     const q = filterText.trim().toLowerCase();
     const list = appState.chats.filter((chat) => {
-      if (filterTab === 'groups' && !chat.isChat) return false;
-      if (filterTab === 'direct' && chat.isChat) return false;
+      if (filterTab === 'hidden') {
+        if (!chat.hidden) return false;
+      } else {
+        // Hide hidden chats in normal tabs unless searching by name
+        if (chat.hidden && !q) return false;
+      }
+      if (filterTab === 'groups' && chat.chatKind !== 'group' && chat.chatKind !== 'community') return false;
+      if (filterTab === 'direct' && chat.chatKind !== 'direct' && chat.chatKind !== 'bot') return false;
+      if (filterTab === 'channels' && chat.chatKind !== 'channel' && chat.chatKind !== 'broadcast') return false;
       if (filterTab === 'archived' && !chat.archived) return false;
+      if (selectedLabelId !== null && !chat.labels.some((l) => l.id === selectedLabelId)) return false;
       if (q && !chat.name.toLowerCase().includes(q) && !chat.lastMessagePreview.toLowerCase().includes(q)) {
         return false;
       }
@@ -23,10 +32,18 @@
     }
     return list;
   });
+
+  const kindBadge = (kind: string) => {
+    if (kind === 'community') return 'Community';
+    if (kind === 'channel') return 'Channel';
+    if (kind === 'broadcast') return 'Broadcast';
+    if (kind === 'bot') return 'AI';
+    return null;
+  };
 </script>
 
 <aside
-  class="flex h-screen w-[300px] shrink-0 flex-col border-r border-black/10 bg-wa-sidebar dark:border-white/10 dark:bg-wa-sidebar-dark"
+  class="flex h-screen w-[min(300px,calc(100vw-3.5rem))] shrink-0 flex-col border-r border-black/10 bg-wa-sidebar dark:border-white/10 dark:bg-wa-sidebar-dark"
 >
   <!-- Sidebar Header -->
   <div class="flex h-14 shrink-0 items-center justify-between px-4">
@@ -66,22 +83,40 @@
       {/if}
     </div>
 
-    <div class="flex gap-1.5 text-[11px]">
+    <div class="flex flex-wrap gap-1 text-[11px]">
       {#each [
         { id: 'all', label: 'All' },
         { id: 'groups', label: 'Groups' },
         { id: 'direct', label: 'Direct' },
+        { id: 'channels', label: 'Channels' },
         { id: 'archived', label: 'Archived' },
+        { id: 'hidden', label: 'Hidden' },
       ] as tab (tab.id)}
         <button
           type="button"
-          onclick={() => (filterTab = tab.id as typeof filterTab)}
+          onclick={() => {
+            filterTab = tab.id as typeof filterTab;
+            selectedLabelId = null;
+          }}
           class="cursor-pointer rounded-full px-2.5 py-0.5 font-medium transition-colors {filterTab ===
           tab.id
             ? 'bg-wa-accent/15 text-wa-accent dark:bg-wa-accent-dark/20 dark:text-wa-accent-dark'
             : 'bg-[#f0f2f5] text-black/60 hover:bg-black/8 dark:bg-[#202c33] dark:text-white/60 dark:hover:bg-white/10'}"
         >
           {tab.label}
+        </button>
+      {/each}
+
+      {#each appState.labels as lbl (lbl.id)}
+        <button
+          type="button"
+          onclick={() => (selectedLabelId = selectedLabelId === lbl.id ? null : lbl.id)}
+          class="cursor-pointer rounded-full px-2 py-0.5 font-medium transition-colors {selectedLabelId ===
+          lbl.id
+            ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+            : 'bg-[#f0f2f5] text-black/60 hover:bg-black/8 dark:bg-[#202c33] dark:text-white/60 dark:hover:bg-white/10'}"
+        >
+          #{lbl.name}
         </button>
       {/each}
     </div>
@@ -97,6 +132,7 @@
       <ul class="m-0 list-none p-0">
         {#each filteredChats as item (item.id)}
           {@const isSelected = appState.selectedChatId === item.id}
+          {@const badge = kindBadge(item.chatKind)}
           <li>
             <button
               type="button"
@@ -112,9 +148,16 @@
                 {item.initials}
               </span>
               <span class="flex min-w-0 flex-1 flex-col">
-                <span class="flex items-center justify-between gap-2">
-                  <span class="truncate text-[13.5px] font-medium text-[#111b21] dark:text-[#e9edef]">
-                    {item.name}
+                <span class="flex items-center justify-between gap-1.5">
+                  <span class="flex min-w-0 items-center gap-1">
+                    <span class="truncate text-[13.5px] font-medium text-[#111b21] dark:text-[#e9edef]">
+                      {item.name}
+                    </span>
+                    {#if badge}
+                      <span class="shrink-0 rounded bg-black/6 px-1 py-0.2 text-[9px] font-semibold uppercase text-black/55 dark:bg-white/10 dark:text-white/60">
+                        {badge}
+                      </span>
+                    {/if}
                   </span>
                   <span class="shrink-0 text-[10.5px] text-black/50 dark:text-white/50">
                     {item.lastMessageTime}

@@ -2,7 +2,7 @@
   import emojiRegex from 'emoji-regex';
   import Time from '../components/Time.svelte';
   import { appState } from '../state.svelte';
-  import { escapeRegExp } from '../utils/messages';
+  import { formatWhatsAppText } from '../utils/messages';
   import type { MessageData } from '../types';
 
   let { messageData }: { messageData: MessageData } = $props();
@@ -15,35 +15,11 @@
     return Boolean(match && match[0] && match[0] === text);
   });
 
-  type Segment = { text: string; isLink?: boolean; isMatch?: boolean };
-
-  const segments = $derived.by((): Segment[] => {
-    const raw = messageData.text_data ?? '';
-    if (!raw) return [];
-
-    // First split by URLs
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const urlParts = raw.split(urlRegex);
-    const query = appState.highlightQuery.trim();
-    const qRegex = query ? new RegExp(`(${escapeRegExp(query)})`, 'gi') : null;
-
-    const out: Segment[] = [];
-    for (const part of urlParts) {
-      if (!part) continue;
-      if (/^https?:\/\//.test(part)) {
-        out.push({ text: part, isLink: true });
-      } else if (qRegex) {
-        const subParts = part.split(qRegex);
-        for (const sub of subParts) {
-          if (!sub) continue;
-          out.push({ text: sub, isMatch: sub.toLowerCase() === query.toLowerCase() });
-        }
-      } else {
-        out.push({ text: part });
-      }
-    }
-    return out;
-  });
+  const formattedHtml = $derived(
+    isSingleEmoji
+      ? ''
+      : formatWhatsAppText(messageData.text_data ?? '', appState.highlightQuery),
+  );
 </script>
 
 <div
@@ -54,22 +30,7 @@
   {#if isSingleEmoji}
     {messageData.text_data}
   {:else}
-    {#each segments as seg}
-      {#if seg.isLink}
-        <a
-          href={seg.text}
-          target="_blank"
-          rel="noreferrer"
-          class="text-[#027eb5] underline hover:opacity-80 dark:text-[#53bdeb]"
-        >
-          {seg.text}
-        </a>
-      {:else if seg.isMatch}
-        <mark class="rounded bg-yellow-300 px-0.5 text-black">{seg.text}</mark>
-      {:else}
-        {seg.text}
-      {/if}
-    {/each}
+    {@html formattedHtml}
   {/if}
   <Time {messageData} isEmoji={isSingleEmoji} />
 </div>

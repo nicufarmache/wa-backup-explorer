@@ -29,13 +29,28 @@
     switch (t) {
       case TYPE.TEXT: return 'Text';
       case TYPE.IMAGE: return 'Photos';
-      case TYPE.AUDIO: return 'Audio';
+      case TYPE.AUDIO: return 'Audio / Voice';
       case TYPE.VIDEO: return 'Videos';
+      case TYPE.VIDEO_NOTE: return 'Video Notes';
       case TYPE.FILE: return 'Documents';
       case TYPE.GIF: return 'GIFs';
       case TYPE.STICKER: return 'Stickers';
-      case TYPE.DELETED: return 'Deleted';
-      case TYPE.LOCATION: return 'Locations';
+      case TYPE.DELETED:
+      case TYPE.ADMIN_REVOKED: return 'Deleted';
+      case TYPE.LOCATION:
+      case TYPE.LIVE_LOCATION: return 'Locations';
+      case TYPE.CONTACT:
+      case TYPE.MULTI_CONTACT: return 'Contacts';
+      case TYPE.POLL: return 'Polls';
+      case TYPE.EVENT: return 'Events';
+      case TYPE.ALBUM: return 'Albums';
+      case TYPE.CALL:
+      case TYPE.MISSED_CALL:
+      case TYPE.CALL_LOG: return 'Calls';
+      case TYPE.VIEW_ONCE_IMAGE:
+      case TYPE.VIEW_ONCE_VIDEO:
+      case TYPE.VIEW_ONCE_AUDIO: return 'View-Once';
+      case TYPE.SYSTEM: return 'System Events';
       default: return `Other (${t})`;
     }
   };

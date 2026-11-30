@@ -1,6 +1,7 @@
 <script lang="ts">
   import { jumpToMessage, openLightbox } from '../state.svelte';
   import { TYPE } from '../consts';
+  import AudioPlayer from './AudioPlayer.svelte';
   import type { MediaItem } from '../types';
 
   let {
@@ -171,8 +172,11 @@
               <span>{chatId === null ? `${item.chat_name} · ` : ''}{item.sender_name}</span>
               <span>{new Date(item.timestamp).toLocaleDateString()}</span>
             </div>
-            <!-- svelte-ignore a11y_media_has_caption -->
-            <audio class="w-full" controls src="/files/WhatsApp/{item.file_path}"></audio>
+            {#if item.file_path}
+              <AudioPlayer src="/files/WhatsApp/{item.file_path}" isVoiceNote={true} />
+            {:else}
+              <div class="py-1 text-xs italic opacity-55">Audio file unavailable</div>
+            {/if}
             <button
               type="button"
               onclick={() => jumpToMessage({ chatId: item.chat_row_id, messageId: item._id })}

@@ -8,7 +8,14 @@
   import ExportModal from '../components/ExportModal.svelte';
   import SearchPanel from '../components/SearchPanel.svelte';
   import MediaGallery from '../components/MediaGallery.svelte';
-  import type { ApiMessage, ChatTimeline, MessageData, TimelineMonth } from '../types';
+  import ChatInfoDrawer from '../components/ChatInfoDrawer.svelte';
+  import type {
+    ApiMessage,
+    ChatInfoResponse,
+    ChatTimeline,
+    MessageData,
+    TimelineMonth,
+  } from '../types';
 
   const selectedChat = $derived(
     appState.chats.find((c) => c.id === appState.selectedChatId) ?? null,
@@ -20,13 +27,15 @@
   );
 
   let timeline = $state<ChatTimeline | null>(null);
+  let chatInfo = $state<ChatInfoResponse | null>(null);
+  let chatInfoLoading = $state(false);
   let hasOlder = $state(false);
   let hasNewer = $state(false);
   let loading = $state(false);
   let loadingMore = $state(false);
   let containerEl = $state<HTMLDivElement | null>(null);
 
-  let rightDrawer = $state<'none' | 'search' | 'media'>('none');
+  let rightDrawer = $state<'none' | 'search' | 'media' | 'info'>('none');
   let showCalendar = $state(false);
   let showExport = $state(false);
   let activeMonth = $state<string | null>(null);
@@ -63,6 +72,23 @@
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const fetchChatInfo = async (chatId: number) => {
+    chatInfoLoading = true;
+    try {
+      const res = await fetch(`/v1/chats/${chatId}/info`);
+      const data: ChatInfoResponse = await res.json();
+      if (appState.selectedChatId === chatId) {
+        chatInfo = data;
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      if (appState.selectedChatId === chatId) {
+        chatInfoLoading = false;
+      }
     }
   };
 
@@ -143,7 +169,9 @@
       if (activeChatIdLoaded !== chat.id) {
         activeChatIdLoaded = chat.id;
         timeline = null;
+        chatInfo = null;
         fetchTimeline(chat.id);
+        fetchChatInfo(chat.id);
       }
 
       if (jump && jump.chatId === chat.id && jump.nonce !== lastHandledJumpNonce) {
@@ -260,9 +288,10 @@
           type="button"
           onclick={handleJumpFirst}
           title="Jump to first message"
+          aria-label="Jump to first message"
           class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10"
         >
-          <span class="material-icons !text-[18px]">first_page</span>
+          <span class="material-icons !text-[18px]" aria-hidden="true">first_page</span>
           <span class="hidden xl:inline">First</span>
         </button>
 
@@ -270,9 +299,10 @@
           type="button"
           onclick={() => (showCalendar = true)}
           title="Jump to date (Calendar)"
+          aria-label="Jump to date"
           class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10"
         >
-          <span class="material-icons !text-[18px]">calendar_month</span>
+          <span class="material-icons !text-[18px]" aria-hidden="true">calendar_month</span>
           <span class="hidden lg:inline">Date</span>
         </button>
 
@@ -280,12 +310,13 @@
           type="button"
           onclick={() => (rightDrawer = rightDrawer === 'media' ? 'none' : 'media')}
           title="Chat Media, Links & Files"
+          aria-label="Chat Media, Links and Files"
           class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors {rightDrawer ===
           'media'
             ? 'bg-wa-accent/15 text-wa-accent dark:bg-wa-accent-dark/20 dark:text-wa-accent-dark'
             : 'text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10'}"
         >
-          <span class="material-icons !text-[18px]">photo_library</span>
+          <span class="material-icons !text-[18px]" aria-hidden="true">photo_library</span>
           <span class="hidden lg:inline">Media</span>
         </button>
 
@@ -293,22 +324,38 @@
           type="button"
           onclick={() => (rightDrawer = rightDrawer === 'search' ? 'none' : 'search')}
           title="Search in chat (⌘F)"
+          aria-label="Search in chat"
           class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 transition-colors {rightDrawer ===
           'search'
             ? 'bg-wa-accent/15 text-wa-accent dark:bg-wa-accent-dark/20 dark:text-wa-accent-dark'
             : 'text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10'}"
         >
-          <span class="material-icons !text-[18px]">search</span>
+          <span class="material-icons !text-[18px]" aria-hidden="true">search</span>
           <span class="hidden lg:inline">Search</span>
+        </button>
+
+        <button
+          type="button"
+          onclick={() => (rightDrawer = rightDrawer === 'info' ? 'none' : 'info')}
+          title={selectedChat.isChat ? 'Group Info & Participants' : 'Chat Info'}
+          aria-label={selectedChat.isChat ? 'Group Info and Participants' : 'Chat Info'}
+          class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 transition-colors {rightDrawer ===
+          'info'
+            ? 'bg-wa-accent/15 text-wa-accent dark:bg-wa-accent-dark/20 dark:text-wa-accent-dark'
+            : 'text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10'}"
+        >
+          <span class="material-icons !text-[18px]" aria-hidden="true">info_outline</span>
+          <span class="hidden xl:inline">Info</span>
         </button>
 
         <button
           type="button"
           onclick={() => (showExport = true)}
           title="Export chat archive"
+          aria-label="Export chat archive"
           class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-black/65 hover:bg-black/6 dark:text-white/70 dark:hover:bg-white/10"
         >
-          <span class="material-icons !text-[18px]">download</span>
+          <span class="material-icons !text-[18px]" aria-hidden="true">download</span>
         </button>
       </div>
     </header>
@@ -316,6 +363,23 @@
     <!-- Main Chat Area + Timeline Scrubber + Optional Right Drawer -->
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
       <div class="chat-wallpaper relative flex min-w-0 flex-1 flex-col">
+        {#if chatInfo && chatInfo.pinnedMessages.length > 0}
+          {@const latestPinned = chatInfo.pinnedMessages[0]}
+          <button
+            type="button"
+            onclick={() => jumpToMessage({ chatId: selectedChat.id, messageId: latestPinned._id })}
+            class="flex w-full cursor-pointer items-center gap-2 border-b border-black/8 bg-white/90 px-4 py-1.5 text-left text-xs text-[#111b21] hover:bg-white dark:border-white/10 dark:bg-[#182229]/95 dark:text-[#e9edef]"
+          >
+            <span class="material-icons !text-[15px] text-wa-accent dark:text-wa-accent-dark">push_pin</span>
+            <span class="truncate flex-1">
+              <b>{latestPinned.sender_name}:</b> {latestPinned.text_data || 'Pinned message'}
+            </span>
+            {#if chatInfo.pinnedMessages.length > 1}
+              <span class="shrink-0 text-[10.5px] opacity-60">+{chatInfo.pinnedMessages.length - 1} more</span>
+            {/if}
+          </button>
+        {/if}
+
         {#if appState.highlightQuery}
           <div
             class="flex items-center justify-between bg-wa-accent/12 px-4 py-1.5 text-xs text-wa-accent dark:bg-wa-accent-dark/15 dark:text-wa-accent-dark"
@@ -428,6 +492,13 @@
             <MediaGallery
               chatId={selectedChat.id}
               compact={true}
+              onClose={() => (rightDrawer = 'none')}
+            />
+          {:else if rightDrawer === 'info'}
+            <ChatInfoDrawer
+              chat={selectedChat}
+              info={chatInfo}
+              loading={chatInfoLoading}
               onClose={() => (rightDrawer = 'none')}
             />
           {/if}

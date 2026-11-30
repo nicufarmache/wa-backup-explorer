@@ -4,6 +4,8 @@
 
   const navItems: { id: NavSection; icon: string; label: string; shortcut?: string }[] = [
     { id: 'chats', icon: 'chat', label: 'Chats' },
+    { id: 'calls', icon: 'call', label: 'Calls' },
+    { id: 'statuses', icon: 'donut_large', label: 'Statuses' },
     { id: 'search', icon: 'search', label: 'Global Search', shortcut: '⌘K' },
     { id: 'media', icon: 'photo_library', label: 'Media Vault' },
     { id: 'starred', icon: 'star', label: 'Starred Messages' },

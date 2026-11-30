@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { jumpToMessage } from '../state.svelte';
+  import { TYPE } from '../consts';
   import type { SearchResultItem } from '../types';
 
   let items = $state<SearchResultItem[]>([]);
@@ -63,8 +64,18 @@
               </span>
               <span>{new Date(item.timestamp).toLocaleString()}</span>
             </div>
-            <div class="mt-1.5 text-sm whitespace-pre-line text-[#111b21] dark:text-[#e9edef]">
-              {item.text_data ?? (item.file_path ? `[Media: ${item.file_path}]` : '[Empty]')}
+            <div class="mt-1.5 flex items-start gap-3">
+              {#if item.file_path && (item.message_type === TYPE.IMAGE || item.message_type === TYPE.STICKER)}
+                <img
+                  src="/files/WhatsApp/{item.file_path}"
+                  alt={item.text_data ?? 'Starred media'}
+                  loading="lazy"
+                  class="h-16 w-16 shrink-0 rounded-lg bg-black/5 object-cover dark:bg-white/5"
+                />
+              {/if}
+              <div class="min-w-0 flex-1 text-sm whitespace-pre-line text-[#111b21] dark:text-[#e9edef]">
+                {item.text_data ?? (item.file_path ? (item.message_type === TYPE.IMAGE ? '📷 Photo' : item.message_type === TYPE.VIDEO ? '🎬 Video' : item.message_type === TYPE.AUDIO ? '🎤 Audio' : `📄 ${item.file_path.split('/').pop()}`) : '[Empty]')}
+              </div>
             </div>
           </button>
         {/each}

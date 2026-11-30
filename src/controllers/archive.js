@@ -1,5 +1,6 @@
 import { db } from '../models/db.js';
 import { contacts } from '../models/contacts.js';
+import { getDisplayName } from '../models/displayNames.js';
 import { getChatsWithNames } from './chats.js';
 
 const TYPE_MAP = {
@@ -7,10 +8,40 @@ const TYPE_MAP = {
   image: [1],
   audio: [2],
   video: [3],
+  video_note: [81],
   file: [9],
   gif: [13],
   sticker: [20],
-  visual: [1, 3, 13],
+  poll: [66],
+  location: [5, 16],
+  contact: [4, 14],
+  event: [92],
+  call: [8, 10, 90],
+  visual: [1, 3, 13, 81],
+};
+
+let hasFtsTable = null;
+const checkFtsAvailable = () => {
+  if (hasFtsTable !== null) return hasFtsTable;
+  try {
+    const row = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='message_ftsv2'")
+      .get();
+    hasFtsTable = Boolean(row);
+  } catch {
+    hasFtsTable = false;
+  }
+  return hasFtsTable;
+};
+
+const buildFtsQuery = (raw) => {
+  const tokens = raw
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/["*^():]/g, '').trim())
+    .filter((t) => t.length > 0);
+  if (tokens.length === 0) return null;
+  return tokens.map((t) => `"${t}"*`).join(' ');
 };
 
 const buildChatNameMap = () => {
@@ -23,6 +54,8 @@ const buildChatNameMap = () => {
       name = chat.subject;
     } else if (chat.contact) {
       name = chat.contact.name;
+    } else if (chat.display_name) {
+      name = chat.display_name;
     }
     map.set(chat._id, { name, isChat });
   }
@@ -32,8 +65,7 @@ const buildChatNameMap = () => {
 const resolveSenderName = (user, fromMe) => {
   if (fromMe === 1) return 'Me';
   if (!user) return 'Unknown';
-  const id = contacts.match(user);
-  return id !== null ? contacts.list[id].name : `+${user}`;
+  return getDisplayName({ user }) || `+${user}`;
 };
 
 // GET /v1/chats/:id/timeline — monthly activity counts & active calendar days
@@ -109,7 +141,13 @@ export const searchPage = (req, res) => {
       params.push(chatId);
     }
 
-    if (q) {
+    const ftsQuery = q && checkFtsAvailable() ? buildFtsQuery(q) : null;
+    let useFts = Boolean(ftsQuery);
+
+    if (useFts) {
+      where.push('message_ftsv2.content MATCH ?');
+      params.push(ftsQuery);
+    } else if (q) {
       where.push('(message.text_data LIKE ? OR message_media.media_caption LIKE ? OR message_media.media_name LIKE ?)');
       const pattern = `%${q}%`;
       params.push(pattern, pattern, pattern);
@@ -148,10 +186,12 @@ export const searchPage = (req, res) => {
       }
     }
 
-    const whereClause = where.join(' AND ');
+    const fromClause = useFts
+      ? `message_ftsv2
+         JOIN message ON message._id = message_ftsv2.docid`
+      : 'message';
 
-    const rows = db
-      .prepare(`
+    const buildSql = (fromSql, whereSql) => `
         SELECT
           message._id,
           message.chat_row_id,
@@ -165,16 +205,32 @@ export const searchPage = (req, res) => {
           message_media.media_name,
           jid.user,
           jid2.user AS user2
-        FROM message
+        FROM ${fromSql}
         LEFT JOIN message_media ON message_media.message_row_id = message._id
         LEFT JOIN jid ON jid._id = message.sender_jid_row_id
         LEFT JOIN jid_map ON jid_map.lid_row_id = message.sender_jid_row_id
         LEFT JOIN jid AS jid2 ON jid2._id = jid_map.jid_row_id
-        WHERE ${whereClause}
+        WHERE ${whereSql}
         ORDER BY message._id DESC
         LIMIT ?, ?
-      `)
-      .all(...params, offset, limit + 1);
+      `;
+
+    let rows;
+    try {
+      rows = db.prepare(buildSql(fromClause, where.join(' AND '))).all(...params, offset, limit + 1);
+    } catch {
+      // Fallback to LIKE search if FTS query syntax fails
+      const fallbackWhere = where.filter((w) => !w.includes('message_ftsv2'));
+      const fallbackParams = [...params];
+      if (useFts) {
+        const idx = where.findIndex((w) => w.includes('message_ftsv2'));
+        if (idx !== -1) fallbackParams.splice(idx - 1, 1);
+        fallbackWhere.push('(message.text_data LIKE ? OR message_media.media_caption LIKE ? OR message_media.media_name LIKE ?)');
+        const pattern = `%${q}%`;
+        fallbackParams.push(pattern, pattern, pattern);
+      }
+      rows = db.prepare(buildSql('message', fallbackWhere.join(' AND '))).all(...fallbackParams, offset, limit + 1);
+    }
 
     const hasMore = rows.length > limit;
     const chatMap = buildChatNameMap();
@@ -225,7 +281,7 @@ export const mediaPage = (req, res) => {
       const types = TYPE_MAP[kind] || TYPE_MAP.visual;
       where.push(`message.message_type IN (${types.map(() => '?').join(',')})`);
       params.push(...types);
-      where.push('message_media.file_path IS NOT NULL');
+      where.push("message_media.file_path IS NOT NULL AND message_media.file_path != ''");
     }
 
     const rows = db
@@ -489,14 +545,19 @@ export const statsPage = (req, res) => {
           WHERE message.chat_row_id = ? AND message.timestamp > 0
           GROUP BY message.from_me, COALESCE(jid2.user, jid.user)
           ORDER BY count DESC
-          LIMIT 15
         `)
         .all(chatId);
 
-      topSenders = senderRows.map((r) => ({
-        name: resolveSenderName(r.user, r.from_me),
-        count: r.count,
-      }));
+      // Merge rows that resolve to the same display name (e.g. multiple JIDs/LIDs for "Me" or a contact)
+      const mergedSenders = new Map();
+      for (const r of senderRows) {
+        const name = resolveSenderName(r.user, r.from_me);
+        mergedSenders.set(name, (mergedSenders.get(name) ?? 0) + r.count);
+      }
+      topSenders = Array.from(mergedSenders.entries())
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 15);
     }
 
     const payload = {

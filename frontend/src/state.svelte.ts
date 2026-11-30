@@ -1,5 +1,6 @@
 import type {
   ChatItem,
+  ChatLabel,
   Contact,
   JumpTarget,
   LightboxState,
@@ -20,6 +21,7 @@ const getInitialTheme = (): ThemeMode => {
 export const appState = $state<{
   contacts: Contact[] | null;
   chats: ChatItem[];
+  labels: ChatLabel[];
   selectedChatId: number | null;
   activeNav: NavSection;
   theme: ThemeMode;
@@ -29,6 +31,7 @@ export const appState = $state<{
 }>({
   contacts: null,
   chats: [],
+  labels: [],
   selectedChatId: null,
   activeNav: 'chats',
   theme: getInitialTheme(),

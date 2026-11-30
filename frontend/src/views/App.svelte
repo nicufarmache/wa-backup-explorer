@@ -3,6 +3,8 @@
   import NavRail from '../components/NavRail.svelte';
   import Chats from './Chats.svelte';
   import Messages from './Messages.svelte';
+  import CallsView from './CallsView.svelte';
+  import StatusesView from './StatusesView.svelte';
   import SearchPanel from '../components/SearchPanel.svelte';
   import MediaGallery from '../components/MediaGallery.svelte';
   import StarredView from './StarredView.svelte';
@@ -12,7 +14,7 @@
   import { appState, applyTheme, jumpToMessage, selectChat } from '../state.svelte';
   import { formatShortDate, getInitials } from '../utils/messages';
   import { TYPE } from '../consts';
-  import type { ApiChat, ChatItem, Contact } from '../types';
+  import type { ApiChat, ChatItem, ChatLabel, Contact } from '../types';
 
   const formatPreview = (chat: ApiChat): string => {
     const prefix = chat.last_message_from_me === 1 ? 'You: ' : '';
@@ -20,11 +22,26 @@
     switch (chat.last_message_type) {
       case TYPE.IMAGE: return `${prefix}📷 Photo`;
       case TYPE.VIDEO: return `${prefix}🎬 Video`;
+      case TYPE.VIDEO_NOTE: return `${prefix}🎥 Video note`;
       case TYPE.AUDIO: return `${prefix}🎤 Voice message`;
       case TYPE.GIF: return `${prefix}GIF`;
       case TYPE.STICKER: return `${prefix}Sticker`;
       case TYPE.FILE: return `${prefix}📄 Document`;
-      case TYPE.DELETED: return 'This message was deleted';
+      case TYPE.POLL: return `${prefix}📊 Poll`;
+      case TYPE.EVENT: return `${prefix}📅 Event`;
+      case TYPE.LOCATION:
+      case TYPE.LIVE_LOCATION: return `${prefix}📍 Location`;
+      case TYPE.CONTACT:
+      case TYPE.MULTI_CONTACT: return `${prefix}👤 Contact`;
+      case TYPE.CALL:
+      case TYPE.MISSED_CALL:
+      case TYPE.CALL_LOG: return `${prefix}📞 Call`;
+      case TYPE.ALBUM: return `${prefix}🖼️ Album`;
+      case TYPE.VIEW_ONCE_IMAGE:
+      case TYPE.VIEW_ONCE_VIDEO:
+      case TYPE.VIEW_ONCE_AUDIO: return `${prefix}① View-once media`;
+      case TYPE.DELETED:
+      case TYPE.ADMIN_REVOKED: return 'This message was deleted';
       default: return '';
     }
   };
@@ -60,20 +77,25 @@
           fetch('/v1/chats'),
         ]);
         const contactsData: { contacts: Contact[] } = await contactsRes.json();
-        const chatsData: { chats: ApiChat[] } = await chatsRes.json();
+        const chatsData: { chats: ApiChat[]; labels?: ChatLabel[] } = await chatsRes.json();
 
         appState.contacts = contactsData.contacts;
+        appState.labels = chatsData.labels ?? [];
         appState.chats = chatsData.chats.map((dbLine, idx): ChatItem => {
-          const isChat = dbLine.subject !== null;
+          const chatKind = dbLine.chat_kind ?? (dbLine.subject !== null ? 'group' : 'direct');
+          const isChat = chatKind === 'group' || chatKind === 'community' || chatKind === 'channel';
           let name = '+' + (dbLine.user?.split('@')[0] ?? '');
-          if (isChat && dbLine.subject) {
+          if (dbLine.subject) {
             name = dbLine.subject;
           } else if (dbLine.contact) {
             name = dbLine.contact.name;
+          } else if (dbLine.display_name) {
+            name = dbLine.display_name;
           }
           return {
             id: dbLine._id,
             isChat,
+            chatKind,
             name,
             initials: getInitials(name),
             color: `hsl(${(idx * 97) % 360}, 52%, 44%)`,
@@ -83,12 +105,17 @@
             firstTimestamp: dbLine.first_timestamp ?? null,
             messageCount: dbLine.message_count ?? 0,
             archived: dbLine.archived === 1,
+            hidden: dbLine.hidden === 1,
+            ephemeralExpiration: dbLine.ephemeral_expiration ?? 0,
+            groupMemberCount: dbLine.group_member_count ?? 0,
+            labels: dbLine.labels ?? [],
           };
         });
 
         const routed = applyHashRoute();
         if (!routed && appState.chats.length > 0 && appState.selectedChatId === null) {
-          selectChat(appState.chats[0].id);
+          const firstVisible = appState.chats.find((c) => !c.hidden) ?? appState.chats[0];
+          selectChat(firstVisible.id);
         }
       } catch (error) {
         console.error(error);
@@ -119,6 +146,10 @@
     {#if appState.activeNav === 'chats'}
       <Chats />
       <Messages />
+    {:else if appState.activeNav === 'calls'}
+      <CallsView />
+    {:else if appState.activeNav === 'statuses'}
+      <StatusesView />
     {:else if appState.activeNav === 'search'}
       <div class="flex-1 overflow-hidden">
         <SearchPanel />
