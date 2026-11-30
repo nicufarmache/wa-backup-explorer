@@ -19,11 +19,14 @@ Then open **http://localhost:3000/fe/** in your browser.
 
 ## What's Included
 
-- **23 chats & ~5,000 messages spanning 2022–2026**:
-  - 11 direct chats, 12 multi-member group chats, 4 archived chats, and 2 unsaved phone numbers (`+15550194417`, `+15550198842`)
-  - All supported message types: natural multi-turn text bursts, single-emoji jumbo messages, URLs with link preview thumbnails, `@mentions`, ~960+ quoted replies (including quoted media and cross-history quote jumps), images, playable videos, looping GIFs, voice notes, transparent stickers, downloadable documents (PDF, CSV, TXT), deleted messages, and system/control banners
-  - Starred messages across multiple chats
-  - Full-year coverage for **On This Day** memories, **Timeline Scrubber**, **Calendar**, **Media Gallery**, **Stats**, and **Export** (Markdown / JSON / HTML)
+- **25 visible chats & ~4,940 messages spanning 2022–2026**:
+  - Direct chats, multi-member group chats, a Community (*City Outdoors Community 🌲*), a Channel (*Trail Conditions Weekly*), 4 archived chats, custom chat labels, LID push names, and an unsaved phone number (`+15550198842`)
+  - **Every supported WhatsApp feature**:
+    - Emoji **reactions** (540+), **edited** badges, **pinned** messages, **forwarded / frequently forwarded** tags, **disappearing/ephemeral** messages
+    - **Polls** with voter breakdowns, **Events** with Going/Can't Go RSVPs, **Locations & Live Locations**, shared **Contact vCards**
+    - **Photo Albums**, **View-Once** media, circular **Video Notes**, **Voice Notes** with waveforms & transcriptions, **Rich Link Previews**, structured **@Mentions**, **Business Template** cards with buttons, **Admin-Revoked** & deleted messages, and rich **System Events**
+    - **Calls** view (16 voice, video, missed & group calls + in-chat call logs), **Statuses** view (8 photo, video & colorful text stories), and **Chat Info Drawer** (active/past participants & pinned messages)
+    - **Starred** messages, **On This Day** (365/365 calendar days), **Timeline Scrubber**, **Calendar**, **Media Gallery**, **Stats**, and **Export** (Markdown / JSON / HTML)
 
 ## Regenerating the Demo Database
 
