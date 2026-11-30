@@ -4,6 +4,8 @@ FROM node:${NODE_VERSION}-alpine AS build_image
 
 WORKDIR /usr/src/app
 
+RUN apk add --no-cache python3 make g++
+
 COPY package*.json ./
 RUN npm ci
 
