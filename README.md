@@ -2,6 +2,8 @@
 
 A local, self-hosted web application for browsing, searching, and exporting decrypted Android WhatsApp backups (`msgstore.db`) with full media, contacts, and modern WhatsApp message support.
 
+**[Live Demo → wabackup.nnnn.icu](https://wabackup.nnnn.icu)** *(100% synthetic dataset — no login or personal data required)*
+
 Built with **Svelte 5**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Node.js**, **Express 5**, **SQLite (`better-sqlite3`)**, and **Docker** (multi-arch `linux/amd64` & `linux/arm64`).
 
 ## Features
@@ -14,7 +16,7 @@ Built with **Svelte 5**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Node
 
 ## Try the Live Demo (No Personal Data Required)
 
-The repository includes a self-contained, 100% synthetic demo dataset (`demo/` — 25 chats, ~4,940 messages, zero PII).
+Try it immediately at **[https://wabackup.nnnn.icu](https://wabackup.nnnn.icu)**, or run the self-contained, 100% synthetic demo dataset locally (`demo/` — 25 chats, ~4,940 messages, zero PII):
 
 ```bash
 git clone https://github.com/nicufarmache/wa-backup-explorer.git
