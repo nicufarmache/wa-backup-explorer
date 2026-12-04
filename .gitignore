@@ -5,3 +5,4 @@ node_modules
 /Key/
 build/
 frontend/dist/
+src/misc/test.sh
