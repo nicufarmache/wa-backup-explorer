@@ -16,14 +16,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@gitlab.com/nicufrm/wabackupexplorer.git"
+    "url": "git+https://github.com/nicufarmache/wa-backup-explorer.git"
   },
   "author": "Nicolae Farmache",
   "license": "ISC",
   "bugs": {
-    "url": "https://gitlab.com/nicufrm/wabackupexplorer/issues"
+    "url": "https://github.com/nicufarmache/wa-backup-explorer/issues"
   },
-  "homepage": "https://gitlab.com/nicufrm/wabackupexplorer#readme",
+  "homepage": "https://github.com/nicufarmache/wa-backup-explorer#readme",
   "dependencies": {
     "better-sqlite3": "^13.2.0",
     "cookie-parser": "^1.4.7",

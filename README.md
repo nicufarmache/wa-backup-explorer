@@ -2,8 +2,8 @@
 
 ### To install:
 
-1. Run `git clone https://gitlab.com/nicufrm/wabackupexplorer.git`
-1. Run `cd wabackupexplorer`
+1. Run `git clone https://github.com/nicufarmache/wa-backup-explorer.git`
+1. Run `cd wa-backup-explorer`
 1. Run `npm install`
 1. Copy `key` file from `/data/data/com.whatsapp/files/` from the phone (root required) to `Key/` (see below how to extact it)
 1. Copy the following to `Files/` :

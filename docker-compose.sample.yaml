@@ -1,5 +1,5 @@
 services:
-  papers:
+  wabackupexplorer:
     image: nicufrm/wabackupexplorer
     container_name: wabackupexplorer
     restart: always
