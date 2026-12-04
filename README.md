@@ -4,6 +4,8 @@ A local, self-hosted web application for browsing, searching, and exporting decr
 
 **[Live Demo → wabackup.nnnn.icu](https://wabackup.nnnn.icu)** *(100% synthetic dataset — no login or personal data required)*
 
+[![WhatsApp Backup Explorer Screenshot](docs/screenshot.png)](https://wabackup.nnnn.icu)
+
 Built with **Svelte 5**, **TypeScript**, **Vite 6**, **Tailwind CSS v4**, **Node.js**, **Express 5**, **SQLite (`better-sqlite3`)**, and **Docker** (multi-arch `linux/amd64` & `linux/arm64`).
 
 ## Features
